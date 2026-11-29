@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=BC-250 Local AI
+Comment=Launch local llama.cpp models
+Exec=sh -c "exec /usr/bin/python3 \"$HOME/.local/bin/bc250-ai.py\""
+Icon=applications-development
+Terminal=false
+Categories=Development;Utility;
+StartupNotify=true
