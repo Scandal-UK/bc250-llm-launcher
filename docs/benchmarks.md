@@ -76,3 +76,9 @@ When updating llama.cpp or adding a model:
 The initial launcher has been syntax-checked but has not yet completed acceptance testing on the target desktop. Normal shutdown is implemented; abrupt termination of the launcher (for example SIGKILL) is not guaranteed to clean up the child server. The port is fixed at 8080, and model selection is locked while the server is running. Preferences are not persisted. The log is replaced on each start.
 
 Potential improvements include persistent preferences, configurable paths and port, live memory monitoring, automated lifecycle tests, IDE-specific setup instructions and full-context benchmarks. Keep the launcher independent of model downloads and system-level GPU tuning.
+
+## Imaging benchmarks
+
+See [imaging findings](imaging.md) for fixed-seed generation and reference editing results, buffer sizes and the failed 2048 test. These are single-run wall-clock measurements, not repeated statistical benchmarks.
+
+See also [server stage timings](imaging-server.md) and [ESRGAN tile benchmarks](upscaling.md). Server stage sums are not full CLI wall-clock timings.

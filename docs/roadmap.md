@@ -3,18 +3,18 @@
 | Phase | Work | Status |
 |---|---|---|
 | 1 | Language and coding launcher | Configurations accepted; GUI acceptance pending |
-| 2 | Image generation and editing | Planned: stable-diffusion.cpp, FLUX.2 Klein 4B/9B, Z-Image Turbo, SDXL candidate |
-| 3 | Upscaling and restoration | Planned: ESRGAN, tiled processing |
+| 2 | Image generation and editing | Initial research complete; CLI and native Web UI verified; launcher integration pending |
+| 3 | Upscaling and restoration | Real-ESRGAN CLI verified to 8192 square; restoration quality not benchmarked |
 | 4 | Multimodal understanding | Planned: matching Qwen vision projectors |
 | 5 | Document and repository search | Planned: embeddings and retrieval |
-| 6 | Video generation | Experimental, planned |
+| 6 | Video generation | Next investigation; experimental |
 | 7 | Voice chat | Last priority: Whisper + LLM + Kokoro/Piper |
 
 Capability exploration runs alongside every phase, including existing LLMs. Benchmark independently before integration. No changes to accepted profiles without evidence. Voice transcription and synthesis are not standalone product features.
 
-## Next imaging investigation
+## Next investigation
 
-Build stable-diffusion.cpp with Vulkan without changing BIOS/kernel/driver. Stop llama-server first. Establish model compatibility, fixed-seed generation, elapsed time, memory pressure, output quality and practical resolution limits. Compare 512, 768 and 1024 square resolutions where supported. Record steps, sampler, guidance, quantisation, encoder/VAE and engine revision. Compare editing, text rendering and prompt adherence only where supported. Third-party results at https://github.com/akandr/bc250 are leads, not our own measurements.
+Explore local video generation on the BC-250 using supported upstream options. Establish feasible models, resolution, duration, memory and output quality before integration. Imaging setup is documented in [imaging findings](imaging.md), [server setup](imaging-server.md) and [upscaling](upscaling.md). Multimodal understanding and retrieval remain planned; voice remains last. No third-party patches or system tuning are required for the accepted imaging profiles.
 
 ## Integration gate
 

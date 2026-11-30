@@ -33,3 +33,16 @@ Thinking is therefore disabled by default where supported, rather than assuming 
 ## Evaluation method
 
 Use fresh conversations, identical prompts, record sampling settings and seeds where supported, repeat runs, and retain outputs after checking for private information. Compile and run generated code in a disposable project. Score each criterion separately: pass, partial, fail or not tested. Do not equate throughput with correctness. See [test cases](../benchmarks/language/cases.md).
+
+## Imaging (30 November 2026)
+
+| Capability | Klein 4B Q4_0 | Klein 9B Q4_0 |
+|---|---|---|
+| Text-to-image | Verified through 2048 square | Verified through 1536 square |
+| Single reference, 1024 | Verified CLI and UI | Verified CLI |
+| Two references, 1024 | Verified CLI and UI | Verified CLI |
+| Text rendering / unrelated references | Pending | Pending |
+| Native Web UI generation / switching | Verified | Verified |
+| Standalone upscaling | Verified via separate ESRGAN CLI | Same |
+
+See [imaging findings](imaging.md) for timings, qualitative observations and the 9B 2048 failure.

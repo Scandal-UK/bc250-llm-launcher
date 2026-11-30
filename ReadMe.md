@@ -4,6 +4,15 @@ A small GTK3 launcher for running local language models on the AMD BC-250 using 
 
 The aim is to make local AI practical on a machine that is also used as a desktop workstation and for gaming. Models are loaded on demand, one at a time, without a container, additional inference framework or permanently running server.
 
+## Imaging research (not yet integrated)
+
+Native stable-diffusion.cpp Vulkan tests validate FLUX.2 Klein 4B and 9B generation and reference editing. Default to 4B at 1024×1024; verified generation ceilings are 2048×2048 (4B) and 1536×1536 (9B). The native Web UI supports generation, editing and dynamic model switching with automatic component eviction and idle unloading. Standalone Real-ESRGAN x4plus upscaling is verified through 8192×8192 using the CLI. No custom imaging frontend, DGL workflow or third-party patches are required. Imaging is not yet integrated into the GTK launcher.
+
+- [Imaging findings and reproduction commands](docs/imaging.md)
+- [Native imaging server setup](docs/imaging-server.md)
+- [Standalone upscaling](docs/upscaling.md)
+- [Research index](docs/index.md)
+
 ## Features
 
 - Model and context selection with model-specific defaults.
@@ -215,11 +224,3 @@ Potential improvements include persistent preferences, configurable paths and po
 - [BC-250 experiments and benchmarks](https://github.com/akandr/bc250)
 
 The launcher is a separate project from the above repositories. No licence has been selected for the launcher yet; choose one before publishing if redistribution or contributions are intended.
-
-## Research and development
-
-See the [research documentation](docs/index.md) for
-hardware configuration, benchmark results, model
-capabilities, architectural decisions and the
-development roadmap.
-
