@@ -1,4 +1,43 @@
-# Language inference baseline
+# Benchmark results
+
+## Current language benchmark and model selection (December 2026)
+
+| Model | Weight file size GiB | pp512 t/s | tg128 t/s |
+|---|---:|---:|---:|
+| Qwen3.5 9B Q4_K_M | 5.28 | 551.52 | 58.44 |
+| Qwen3-Coder 30B A3B UD-IQ2_M | 10.09 | 771.13 | 119.53 |
+| Qwen3.6 35B A3B UD-IQ2_M | 10.72 | 796.15 | 101.01 |
+| GPT-OSS 20B MXFP4 | 11.27 | 986.04 | 112.15 |
+| Qwen3.8 27B IQ3_S | 11.20 | 167.07 | 21.26 |
+| Qwen4 35B A3B UD-IQ2_XXS (lazy) | 21.78 disk | 632.29 | 68.24 |
+
+Bench `./build/bin/llama-bench -m <file> -ngl 99 -fa 1 -p 512 -n 128 -r 5` (add `--lazy-mode on` for Qwen4). See [profiles](language-server.md) for model-specific runtime settings. GP tests: original Qwen3.5 8/8 complete, original GPTOSS 7/8, Qwen Heretic 7/8, GPTOSS Heretic 6/8; all ten factual checks correct. No compelling factual improvement; quantisation and single runs confound comparison.
+
+## Agentic coding and engineering
+
+AE01 CRC32, AE02 fixed-point reverse engineering, AE03 .NET expiring cache TDD, AE04 repair stale eviction race. Qwen4 scores 100/100/80/90 =92.5 mean, GPTOSS 99/97/27/20 =60.75. Coder 100/86/provisional55, stopped by user. Scores subjective; independent acceptance tests are stronger evidence. Qwen4 AE03 30 own tests passed but deterministic stale deletion regression failed; AE04 31 own and 13 independent passed, fix uses global lock and record equality, not ideal. AE03 peak memory very high under old caching. Rerun only if useful, not automatically.
+
+Important engineering oracle: stale eviction must remove only the observed entry, not a fresh replacement; immutable reference identity and conditional ConcurrentDictionary removal preferred. TimeProvider fake package Microsoft.Extensions.TimeProvider.Testing, namespace Microsoft.Extensions.Time.Testing. RE01 reflected CRC32 polynomial EDB88320, empty 0, 123456789 CBF43926. RE02 masked I/O polling detects change relative to pre-write baseline, not confirmation of target. RE03 signed 32x32 product, bits47:16 wrap to signed32, widened addition then clamp signed16; test vectors outputs 32767,-1,32767,-32768,0,0. Qwen4 standalone RE03 low 94, high82; RE02 high95, RE01 high78, CS01 high68 (static subjective).
+
+The scores are recorded subjective assessments, not pass percentages. Qwen4 AE04 required a continuation; distinguish completion in one turn from eventual success. GPT-OSS AE03 passed six own tests but independent acceptance failed to compile because its added TimeProvider conflicted with System.TimeProvider. Its expired-key deletion was unconditional. Qwen4 AE04 passed both suites; the repair uses a global entry gate and equality, which should not be assumed the ideal design. The independent tests are stronger evidence than task narration.
+
+## Hermes web research suite
+
+| Case | Seconds | Output tokens | Calls | Errors |
+|---|---:|---:|---:|---:|
+| WR-01 Python release | 43.00 | 1064 | 2 | 0 |
+| WR-02 PEP750 | 220.16 | 5718 | 7 | 2 |
+| WR-03 PEP758 | 80.28 | 2495 | 3 | 0 |
+| WR-04 z486 releases | 166.30 | 3442 | 3 | 0 |
+| WR-05 false GIL claim | 431.65 | 8053 | 16 | 1 |
+| WR-06 Venus phosphine | 603.73 | 8512 | 11 | 0 |
+| Total | 1545.11 | 29284 | 42 | 3 |
+
+Final warm Q8 run with host prompt cache and context checkpoints disabled: all exit codes zero; 644540 input tokens, 186030 cache reads (28.9%). Original F16 1417.03s, 34789 output, 74.8% cache reads. Different tool paths and warm start confound speed comparison. Answers broadly satisfactory on recorded evidence; not independently live-verified. Exit zero is not a guarantee of factual correctness.
+
+See [memory](memory.md) for the pressure trace and the limitations of comparing warm runs. Raw evidence is retained separately in the [evidence register](../benchmarks/evidence.md).
+
+## Historical initial inference baseline (29 November 2026)
 
 All three models were benchmarked using the same native Vulkan build and settings:
 
@@ -31,11 +70,11 @@ Qwen3-Coder was preferred for the initial coding task and delivered the highest 
 
 Disabling thinking reduced the 9B response time by approximately 15 times in this test. Its reasoning trace repeatedly reconsidered the same decisions. Both answers still contained C# errors (invalid TimeProvider construction and flawed cache assertions/contracts). The 35B general answer was useful but also contained simplifications about GTT, swap and GPU contention. Generated code and technical claims still need review.
 
-Thinking is therefore disabled by default where supported, rather than assuming that additional reasoning always improves the answer. The comparison is based on single runs, not a controlled quality study.
+Thinking was disabled by default in the initial launcher where supported. The later Qwen4 agent profile uses low reasoning. The comparison is based on single runs, not a controlled quality study.
 
 ## Memory and context sizing
 
-Interactive tests used `-ngl 99`, `-fa on`, `--cache-type-k q8_0`, `--cache-type-v q8_0` and `--parallel 1`. The launcher retains these settings. Q8_0 was retained to avoid introducing further cache quantisation without a demonstrated need; Q4 cache savings were estimated but not validated.
+Interactive tests used `-ngl 99`, `-fa on`, `--cache-type-k q8_0`, `--cache-type-v q8_0` and `--parallel 1`. The then-current launcher retained these settings. Q8_0 was retained to avoid introducing further cache quantisation without a demonstrated need; Q4 cache savings were estimated but not validated.
 
 Measured llama.cpp shutdown allocations (MiB):
 
@@ -70,15 +109,20 @@ When updating llama.cpp or adding a model:
 2.  Repeat the short-context benchmark with the same parameters.
 3.  Test a representative interactive prompt, recording prompt and generation timings separately.
 4.  Compare shutdown memory allocations and physical memory pressure at the intended context sizes.
-5.  Update `MODELS` and the baseline in this README only when the evidence supports the change.
+5.  Update `MODELS` and [model selection](model-capabilities.md) only when the evidence supports the change.
 6.  Check the browser UI, API authentication, model switching and shutdown behaviour.
 
 The initial launcher has been syntax-checked but has not yet completed acceptance testing on the target desktop. Normal shutdown is implemented; abrupt termination of the launcher (for example SIGKILL) is not guaranteed to clean up the child server. The port is fixed at 8080, and model selection is locked while the server is running. Preferences are not persisted. The log is replaced on each start.
 
-Potential improvements include persistent preferences, configurable paths and port, live memory monitoring, automated lifecycle tests, IDE-specific setup instructions and full-context benchmarks. Keep the launcher independent of model downloads and system-level GPU tuning.
+Potential improvements include persistent preferences, configurable paths and port, automated lifecycle tests and full-context benchmarks. See [roadmap](roadmap.md) for current priorities. Keep the launcher independent of model downloads and system-level GPU tuning.
 
 ## Imaging benchmarks
 
 See [imaging findings](imaging.md) for fixed-seed generation and reference editing results, buffer sizes and the failed 2048 test. These are single-run wall-clock measurements, not repeated statistical benchmarks.
 
 See also [server stage timings](imaging-server.md) and [ESRGAN tile benchmarks](upscaling.md). Server stage sums are not full CLI wall-clock timings.
+
+
+## Vision and speech results
+
+Detailed test results live in [vision](vision.md) and [speech](speech.md). Image generation, reference edits and upscaling numbers remain in their respective documents above. [Video generation](video.md) is deferred.

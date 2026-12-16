@@ -104,4 +104,4 @@ Record engine revision, exact filenames, seed, elapsed time, sampling time, comp
 
 4B is the default: 9B single-reference editing was successful but took twice as long; its dual-reference output introduced unrequested racing stripes and altered details. Larger is not automatically better for instruction adherence. Both 9B editing tests logged idle text encoder eviction. Higher-resolution editing and more than two references remain untested; no peak physical-memory trace was captured for 9B editing.
 
-See [server setup and acceptance](imaging-server.md) and [upscaling](upscaling.md). Initial imaging research is complete; video generation is next. Imaging launcher integration remains pending; voice is last priority.
+See [server setup and acceptance](imaging-server.md) and [upscaling](upscaling.md). Initial imaging research is complete; the subsequent [video trials](video.md) have been deferred on quality grounds. Imaging launcher integration remains pending; immediate priority is [speech coexistence](speech.md), then shared workload management.

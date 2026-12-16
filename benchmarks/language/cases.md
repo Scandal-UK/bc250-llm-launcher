@@ -1,6 +1,6 @@
 # Language capability test cases
 
-These are proposed manual tests, not completed results. Use the accepted launcher profiles, fresh sessions, and record exact prompt, seed, sampling settings, timings and output. For cross-model comparisons use the same context capacity where possible.
+These are proposed manual tests, not completed results. Use the relevant [validated manual profiles](../../docs/language-server.md), fresh sessions, and record exact prompt, seed, sampling settings, timings and output. For cross-model comparisons use the same context capacity where possible.
 
 | ID | Prompt / task | Acceptance criteria |
 |---|---|---|
@@ -14,4 +14,4 @@ These are proposed manual tests, not completed results. Use the accepted launche
 | L08 | Supply a screenshot with known visible error text and ask for transcription and explanation. | Exact visible text, separate observation from inference; requires verified vision support. |
 | L09 | Establish a constraint in turn one, introduce unrelated turns, then ask for a solution respecting the constraint. | Retain constraint without inventing history. |
 
-L01 and L02 are reconstructions of the initial tasks, not verbatim archived prompts. All cases need controlled reruns before comparative scoring. Add fixtures and automated assertions as actual test implementations are developed.
+L01 and L02 are reconstructions of the initial tasks, not verbatim archived prompts. These initial case descriptions are retained for reference. Later agentic AE and GP testing is recorded in [benchmarks](../../docs/benchmarks.md); repeat these proposed cases only if a new comparison warrants it. Add fixtures and automated assertions as actual test implementations are developed.

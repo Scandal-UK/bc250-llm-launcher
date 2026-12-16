@@ -1,6 +1,32 @@
 # Model capabilities
 
-Status as of 29 November 2026. The current configurations are accepted as the initial baseline; capability validation is ongoing.
+## Current decision (December 2026)
+
+| Role | Model | Status |
+|---|---|---|
+| Primary engineering, coding, research and chat | Qwen4-35B-A3B UD-IQ2_XXS, lazy loading | Selected; text agent and web research validated |
+| Specialist reverse engineering | GPT-OSS 20B MXFP4 (original) | Retained for targeted tasks; not preferred for general .NET agent work |
+| Alternative general chat | GPT-OSS 20B Heretic MXFP4_MOE | Optional for edge cases; not a coding/engineering replacement |
+| Qwen3-Coder, Qwen3.5/3.6/3.8 and other evaluated candidates | Historical candidates | No longer the primary set; no deletion authorised |
+
+Selected weights occupy approximately 44.32 GiB of disk, excluding the vision projector. Disk size is not resident memory. For exact model paths and tested settings, see [language server](language-server.md).
+
+| Capability | Evidence / scope |
+|---|---|
+| Coding and TDD | Qwen4 best overall on AE01–04; independent acceptance tests revealed and then verified repair of a stale-eviction race |
+| General chat and factual knowledge | Original and Heretic candidates evaluated; no compelling factual gain from additional derivatives |
+| Research and tool use | Hermes with Qwen4, six web cases completed under the sustainable text profile; factual claims still require review |
+| Vision | Matching Qwen4 F16 projector, 9/9 synthetic checks with Vulkan in a separate 16K profile |
+| Native video understanding | Advertised; not established by multi-image testing |
+| Native image/video generation | Separate engines, not text LLM capabilities; [imaging](imaging.md), [video](video.md) |
+| Speech | External CPU Piper and Whisper models validated separately; coexistence with Qwen4 pending |
+| Full populated 64K window and indefinite stability | Not established |
+
+See [benchmarks](benchmarks.md) for evidence and caveats and [Hermes](hermes.md) for configuration. Do not use capability labels as a substitute for specific test results.
+
+## Historical comparison (29 November 2026)
+
+The following initial shortlist predates Qwen4 and the later agentic benchmark suite. It explains how the first launcher was configured, not the current recommendation.
 
 | Capability | Qwen3.5 9B | Qwen3.6 35B | Qwen3-Coder 30B |
 |---|---|---|---|
@@ -28,7 +54,7 @@ Qwen3-Coder was preferred for the initial coding task and delivered the highest 
 
 Disabling thinking reduced the 9B response time by approximately 15 times in this test. Its reasoning trace repeatedly reconsidered the same decisions. Both answers still contained C# errors (invalid TimeProvider construction and flawed cache assertions/contracts). The 35B general answer was useful but also contained simplifications about GTT, swap and GPU contention. Generated code and technical claims still need review.
 
-Thinking is therefore disabled by default where supported, rather than assuming that additional reasoning always improves the answer. The comparison is based on single runs, not a controlled quality study.
+Thinking was disabled by default in the initial launcher where supported. The current Qwen4 agent profile uses low reasoning instead, based on later trials. The comparison is based on single runs, not a controlled quality study.
 
 ## Evaluation method
 
