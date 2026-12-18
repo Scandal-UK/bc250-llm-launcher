@@ -88,7 +88,7 @@ class Launcher(Gtk.Window):
         self.button(utility_buttons, "Imaging log", lambda *_: self.open_latest_log("imaging-server"))
         self.button(utility_buttons, "Watchdog logs", self.open_watchdog_logs)
 
-        self.model_changed()
+        self.update_model_description()
         self.update_controls()
         GLib.timeout_add(500, self.poll)
 
@@ -103,11 +103,26 @@ class Launcher(Gtk.Window):
         return next(preset for preset in self.presets if preset.preset_id == preset_id)
 
     def model_changed(self, *_):
+        self.update_model_description()
+        if self.busy or Service.LLM_ROUTER not in self.services.running_services:
+            self.update_controls()
+            return
+
+        preset = self.selected_preset()
+        if self.workloads.active_model == preset.preset_id:
+            self.update_controls()
+            return
+
+        self.run_operation(
+            f"Switching model to {preset.display_name}…",
+            lambda: self.workloads.load_model(preset),
+        )
+
+    def update_model_description(self):
         preset = self.selected_preset()
         self.role.set_text(
             f"{preset.role} · {preset.context_size:,}-token preset context"
         )
-        self.update_controls()
 
     def open_chat(self, *_):
         self.run_operation(
@@ -235,7 +250,7 @@ class Launcher(Gtk.Window):
         router_running = Service.LLM_ROUTER in running
         imaging_running = Service.IMAGING in running
         idle = not self.busy
-        self.model.set_sensitive(idle and not router_running)
+        self.model.set_sensitive(idle and not (router_running and imaging_running))
         self.router_start.set_sensitive(idle and not router_running)
         self.router_stop.set_sensitive(idle and router_running)
         self.image_start.set_sensitive(idle and not imaging_running)
