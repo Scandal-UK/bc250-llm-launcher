@@ -282,6 +282,7 @@ def test_reaps_exited_service_leader_and_stops_watchdog(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
     manager._group_exists = Mock(return_value=False)
+    manager._signal_group = Mock()
     manager.start(Service.LLM_ROUTER)
     manager._running[Service.LLM_ROUTER].process.poll.return_value = 1
 
