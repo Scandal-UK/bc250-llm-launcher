@@ -158,6 +158,10 @@ class Launcher(Gtk.Window):
         self.run_operation("Clearing language model and starting imaging…", start)
 
     def stop_imaging(self, *_):
+        if not self.confirm(
+            "Stop imaging now? Any image-generation job still running will be interrupted."
+        ):
+            return
         self.run_operation(
             "Stopping imaging server…",
             lambda: self.services.stop(Service.IMAGING),
@@ -224,9 +228,28 @@ class Launcher(Gtk.Window):
         else:
             self.status.set_text("No watchdog logs exist yet.")
 
+    def confirm(self, message):
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.WARNING,
+            buttons=Gtk.ButtonsType.YES_NO,
+            text=message,
+        )
+        response = dialog.run()
+        dialog.destroy()
+        return response == Gtk.ResponseType.YES
+
     def close_requested(self, *_):
         if self.busy:
             self.status.set_text("Wait for the current operation before closing.")
+            return True
+        if (
+            Service.IMAGING in self.services.running_services
+            and not self.confirm(
+                "The imaging server is running. Closing the launcher will stop it and may interrupt an active generation. Close anyway?"
+            )
+        ):
             return True
         try:
             self.services.shutdown()
