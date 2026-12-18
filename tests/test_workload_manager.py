@@ -37,6 +37,7 @@ def manager(statuses=None):
 
 def test_loads_selected_preset_and_waits_for_loaded_state():
     workload, services, router = manager({"minicpm5": "loaded"})
+    services.running_services = frozenset({Service.LLM_ROUTER})
 
     workload.load_model(ModelPreset("minicpm5", __import__("pathlib").Path("/models/m.gguf"), 65536, "MiniCPM5"))
 
