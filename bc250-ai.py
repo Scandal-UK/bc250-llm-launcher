@@ -143,10 +143,16 @@ class Launcher(Gtk.Window):
         return GLib.SOURCE_REMOVE
 
     def start_router(self, *_):
+        preset = self.selected_preset()
+
+        def start():
+            self.services.start(Service.LLM_ROUTER)
+            self._wait_for_listener(Service.LLM_ROUTER)
+            self.workloads.load_model(preset)
+
         self.run_operation(
-            "Starting llama.cpp router…",
-            lambda: (self.services.start(Service.LLM_ROUTER),
-                     self._wait_for_listener(Service.LLM_ROUTER)),
+            f"Starting LLM and loading {preset.display_name}…",
+            start,
         )
 
     def stop_router(self, *_):

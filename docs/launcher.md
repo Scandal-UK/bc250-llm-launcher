@@ -133,8 +133,8 @@ This JSON file supplies display names, roles and recommendation markers only. It
 
 ### Service and workload controls
 
-- **Start LLM** starts the llama.cpp router on loopback port 8080.
-- **Load selected model** asks the router to load the chosen preset. Existing model residency is unloaded before a different preset is loaded.
+- **Start LLM** starts the llama.cpp router on loopback port 8080, then loads the currently selected preset. It reports completion only after the router reports the model as loaded and its worker health endpoint returns HTTP 200.
+- **Load selected model** remains available while the router is running, allowing a different preset to be loaded. Existing model residency is unloaded before the selected preset is loaded.
 - Model readiness requires both the router's `loaded` status and HTTP 200 from the worker's dynamically assigned `/health` endpoint.
 - **Unload model** waits for router residency to clear.
 - **Start imaging** unloads language model residency before starting stable-diffusion.cpp on loopback port 1234.
