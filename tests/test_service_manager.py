@@ -270,3 +270,23 @@ def test_process_group_check_finds_live_descendants(tmp_path):
     (child / "stat").write_text("102 (server child) S 1 4321 4321")
 
     assert ServiceManager._group_exists(4321, tmp_path)
+
+def test_reaps_exited_service_leader_and_stops_watchdog(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 1234
+    process.poll.return_value = 1
+    watchdogs = Mock()
+    manager = ServiceManager(
+        profiles(tmp_path), tmp_path / "state",
+        popen=Mock(return_value=process), watchdogs=watchdogs,
+    )
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+    manager._group_exists = Mock(return_value=False)
+    manager.start(Service.LLM_ROUTER)
+    manager._running[Service.LLM_ROUTER].process.poll.return_value = 1
+
+    manager.reap_exited_services()
+
+    watchdogs.stop_llm_worker.assert_called_once()
+    assert Service.LLM_ROUTER not in manager._running
+    assert manager.running_services == frozenset()
