@@ -197,10 +197,14 @@ class ServiceManager:
         if running is None:
             return
 
-        if service is Service.IMAGING:
-            self.watchdogs.stop_imaging()
-        elif service is Service.LLM_ROUTER:
-            self.watchdogs.stop_llm_worker()
+        watchdog_error = None
+        try:
+            if service is Service.IMAGING:
+                self.watchdogs.stop_imaging()
+            elif service is Service.LLM_ROUTER:
+                self.watchdogs.stop_llm_worker()
+        except WatchdogError as error:
+            watchdog_error = error
 
         process = running.process
         process_group = process.pid
@@ -223,6 +227,11 @@ class ServiceManager:
                 raise ServiceError(f"{service.value} did not exit after SIGKILL")
 
         self._retire_record(service)
+        if watchdog_error is not None:
+            raise ServiceError(
+                f"{service.value} stopped, but its watchdog did not shut down cleanly: "
+                f"{watchdog_error}"
+            ) from watchdog_error
 
     def shutdown(self) -> None:
         errors = []
