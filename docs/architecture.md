@@ -31,3 +31,12 @@ Implement lifecycle logic with small functions and TDD. Do not over-generalise b
 ## Not yet implemented or validated
 
 The resource manager, unified GTK integration, automatic routing, session continuity across model switches, microphone capture, voice interruption, Qwen4-plus-speech coexistence and language-plus-imaging coexistence remain outstanding. The current MiniCPM5 concurrency result must not be used to waive those gates.
+
+
+## Implementation increment — `workload-supervisor`
+
+The first code increment adds `bc250_ai.service_manager.ServiceManager` and focused tests. It owns the two native server process groups independently: the llama.cpp router on port 8080 and the stable-diffusion.cpp server on port 1234 may both remain running. This is intentional; exclusivity applies to heavyweight model residency and inference, not to the lightweight server daemons themselves.
+
+The manager reproduces the recorded clean-start arguments, refuses to launch a duplicate when a service port is already occupied, records each service's output separately, and supports bounded process-group shutdown. Its listener check establishes only that a TCP socket accepts connections. It does not claim that a routed model worker or imaging model is ready.
+
+The model-level workload coordinator, dynamic llama.cpp worker health gate, imaging job completion/residency tracking, memory watchdog integration, orphan recovery across launcher restarts, and GTK integration are not part of this increment yet. The existing `~/memory-watchdog.py` remains external and its source must be reviewed before integration. No memory thresholds or workload concurrency claims are changed by this code.
