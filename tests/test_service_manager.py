@@ -12,6 +12,7 @@ from bc250_ai.service_manager import (
     ServiceManager,
     ServiceProfile,
     build_command,
+    default_profiles,
 )
 
 
@@ -291,3 +292,17 @@ def test_reaps_exited_service_leader_and_stops_watchdog(tmp_path, monkeypatch):
     watchdogs.stop_llm_worker.assert_called_once()
     assert Service.LLM_ROUTER not in manager._running
     assert manager.running_services == frozenset()
+
+
+def test_default_router_path_prefers_current_build_and_falls_back(tmp_path):
+    current = tmp_path / "Projects/llama.cpp/build/bin/llama-server"
+    legacy = tmp_path / "Projects/llama.cpp-v1.2.0/build/bin/llama-server"
+    current.parent.mkdir(parents=True)
+    legacy.parent.mkdir(parents=True)
+    current.write_text("")
+    legacy.write_text("")
+
+    assert default_profiles(tmp_path)[Service.LLM_ROUTER].executable == current
+
+    current.unlink()
+    assert default_profiles(tmp_path)[Service.LLM_ROUTER].executable == legacy
