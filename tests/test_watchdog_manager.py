@@ -202,3 +202,20 @@ def test_worker_change_waits_for_previous_worker_to_exit(tmp_path):
 
     assert watchdogs.watched_targets == {"llm-worker": 101}
     popen.assert_called_once()
+
+
+def test_router_worker_discovery_checks_all_router_threads(tmp_path):
+    popen = Mock()
+    process = Mock()
+    process.pid = 900
+    process.poll.return_value = None
+    popen.return_value = process
+    watchdogs, proc_root = manager(tmp_path, popen)
+    fake_proc(proc_root, 100, "llama-server")
+    fake_proc(proc_root, 101, "llama-server")
+    thread_children = proc_root / "100" / "task" / "200"
+    thread_children.mkdir(parents=True)
+    (thread_children / "children").write_text("101")
+
+    assert watchdogs.sync_llm_worker(100) == 101
+    assert watchdogs.watched_targets == {"llm-worker": 101}
