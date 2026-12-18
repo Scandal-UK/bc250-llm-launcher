@@ -60,6 +60,20 @@ def test_loads_selected_preset_and_waits_for_loaded_state():
     assert workload.active_model == "minicpm5"
 
 
+
+def test_switches_from_current_model_to_selected_preset():
+    workload, services, router = manager({"qwen4": "loaded"})
+    services.running_services = frozenset({Service.LLM_ROUTER})
+    workload.active_model = "qwen4"
+
+    workload.load_model(
+        ModelPreset("minicpm5", Path("/models/m.gguf"), 65536, "MiniCPM5")
+    )
+
+    assert router.unloads == ["qwen4"]
+    assert router.loads == ["minicpm5"]
+    assert workload.active_model == "minicpm5"
+
 def test_imaging_handoff_unloads_loaded_language_model():
     workload, _, router = manager({"qwen4": "loaded"})
     workload.active_model = "qwen4"
