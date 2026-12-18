@@ -129,7 +129,7 @@ def test_start_uses_separate_log_and_devnull_stdin(tmp_path, monkeypatch):
 
     kwargs = popen.call_args.kwargs
     assert kwargs["stdin"] == subprocess.DEVNULL
-    assert kwargs["stdout"].name.endswith("llm-router.log")
+    assert Path(kwargs["stdout"].name).name.startswith("llm-router.log.")
     assert kwargs["stderr"] == subprocess.STDOUT
 
 
