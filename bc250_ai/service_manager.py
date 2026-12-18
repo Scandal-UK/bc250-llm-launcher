@@ -15,6 +15,8 @@ import subprocess
 import time
 from typing import Callable
 
+from .watchdog_manager import WatchdogError, WatchdogManager
+
 
 class Service(str, Enum):
     LLM_ROUTER = "llm-router"
@@ -107,9 +109,13 @@ class ServiceManager:
         popen: Callable = subprocess.Popen,
         clock: Callable[[], float] = time.monotonic,
         sleeper: Callable[[float], None] = time.sleep,
+        watchdogs: WatchdogManager | None = None,
     ):
         self.profiles = profiles or default_profiles()
         self.state_dir = state_dir or Path.home() / ".local/state/bc250-ai"
+        self.watchdogs = watchdogs or WatchdogManager(
+            state_dir=self.state_dir / "watchdogs"
+        )
         self._popen = popen
         self._clock = clock
         self._sleep = sleeper
@@ -155,6 +161,23 @@ class ServiceManager:
             raise
 
         self._running[service] = RunningService(profile, process, log_handle)
+        if service is Service.IMAGING:
+            try:
+                self.watchdogs.start_imaging(process.pid)
+            except (OSError, WatchdogError) as error:
+                self.stop(service)
+                raise ServiceError(f"Could not start imaging memory watchdog: {error}") from error
+
+    def sync_llm_worker(self) -> int | None:
+        """Synchronise the watchdog with the router's current direct worker."""
+        running = self._running.get(Service.LLM_ROUTER)
+        if running is None or running.process.poll() is not None:
+            self.watchdogs.stop_llm_worker()
+            return None
+        try:
+            return self.watchdogs.sync_llm_worker(running.process.pid)
+        except WatchdogError as error:
+            raise ServiceError(str(error)) from error
 
     def wait_until_listening(
         self, service: Service, timeout_seconds: float = 180
@@ -173,6 +196,11 @@ class ServiceManager:
         running = self._running.get(service)
         if running is None:
             return
+
+        if service is Service.IMAGING:
+            self.watchdogs.stop_imaging()
+        elif service is Service.LLM_ROUTER:
+            self.watchdogs.stop_llm_worker()
 
         process = running.process
         process_group = process.pid
