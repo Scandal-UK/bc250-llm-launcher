@@ -235,7 +235,7 @@ class Launcher(Gtk.Window):
         router_running = Service.LLM_ROUTER in running
         imaging_running = Service.IMAGING in running
         idle = not self.busy
-        self.model.set_sensitive(idle)
+        self.model.set_sensitive(idle and not router_running)
         self.router_start.set_sensitive(idle and not router_running)
         self.router_stop.set_sensitive(idle and router_running)
         self.image_start.set_sensitive(idle and not imaging_running)
