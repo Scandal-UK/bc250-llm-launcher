@@ -1,49 +1,30 @@
 # Hermes Agent and OpenCode
 
-## Hermes installation and configuration
+## Current Hermes configuration — 17 December 2026
 
-Hermes Agent v0.23.6 was reinstalled using the official installer after the first installation appeared incomplete. The package manager reported `outcome: ok` and successful venv rebuild. DDGS was installed through `hermes tools`, not system pip; Arch/CachyOS uses an externally managed system Python. The active venv is a versioned path under `~/.hermes/installs/`; determine it from `hermes doctor` rather than hard-coding an old generation.
+Hermes Agent was upgraded to v1.0.6 and configured with custom provider `bc250`. The default model is `minicpm5`, served locally through the OpenAI-compatible llama.cpp endpoint at `http://127.0.0.1:8080/v1`. The API key is the local placeholder `local`; keep the endpoint bound to loopback. `hermes doctor` passed all checks and the model smoke test returned `OK` in 2.151 seconds.
 
-The primary model server must be the [64K Qwen4 text profile](language-server.md). Select custom OpenAI-compatible endpoint, base URL `http://127.0.0.1:8080/v1`, placeholder API key `local`, and the exact model ID from `/v1/models`. Local terminal backend.
+The previous Qwen4 setup remains documented as a separately validated specialist profile. It uses a 65,536-token context because Hermes enforces a 64,000-token minimum for ordinary custom providers. Do not assume the Qwen4 profile is the current default after the MiniCPM5 change.
 
-```fish
-hermes config set model.context_length 65536
-hermes config set terminal.backend local
-hermes config set model.reasoning_effort low
-hermes doctor
-```
+## Speech tools
 
-The earlier reasoning configuration also needed a YAML dictionary (enabled: true, effort: low) with correct indentation. The exact parent key was not captured; inspect the installed config and recognised keys rather than assuming an unverified key. `agent.reasoning_effort` was reported unrecognised; `agent.reasoning_echo` is not an effort control. Compression settings did not fix the context error.
+Hermes TTS uses the Piper provider through `text_to_speech`. A smoke test generated a valid 22.05 kHz mono MP3, 28,543 bytes, in 2.061 seconds; the full agent interaction took 21.003 seconds.
 
-### Why 64K is necessary
+Hermes STT uses faster-whisper. The integration import was moved to `speech.transcription.transcriber`; the prerecorded sample transcribed successfully in 2.682 seconds. The standalone speech benchmark and the MiniCPM5 concurrency test are documented in [speech](speech.md). These checks establish tool functionality, not microphone capture or a complete live voice conversation.
 
-The installed source `agent/agent_init.py`, function `_enforce_minimum_context`, rejects contexts below 64,000 tokens for ordinary custom local providers. Direct llama.cpp API calls at smaller sizes succeeded while Hermes returned a misleading "conversation has grown too long" error with zero tokens and no server request. Use 65,536 for both actual server allocation and Hermes config. Do not fake the reported context or patch Hermes.
+## Qwen4 specialist profile
 
-### Tools and operational status
+The validated Qwen4 64K command and cache settings are recorded in [language-server.md](language-server.md). Keep Q8_0 K/V, `--cache-ram 0`, `--ctx-checkpoints 0`, ordinary prompt caching and parallelism 1. Do not add the vision projector to this profile without a separate test.
 
-DDGS web search; Firecrawl extraction provider selection (no credentials configured in the pasted setup; extraction success is case-dependent); installed local Chromium. CLI tools enabled during research included terminal, file, web, browser, code execution, vision, video analysis, skills, task planning, memory, context engine, session search and clarification. The earlier isolated memory and skill tests passed; verify current enabled toolsets as necessary. Provider availability in doctor is not proof a tool is enabled or usable. Piper and faster-whisper installed, native voice integration pending.
+Earlier research configuration included DDGS web search, Firecrawl extraction, local Chromium and the CLI toolsets for terminal, file, web, browser, code execution, vision, video analysis, skills, task planning, memory, context engine, session search and clarification. Tool availability and enablement can change; use `hermes doctor` and inspect the active config before troubleshooting.
 
-Doctor also reported a legacy custom provider configuration warning and upstream npm lockfile audit warnings. The local endpoint functioned; no manual dependency lockfile changes or credential configuration are required to resume. Follow upstream fixes when appropriate.
+## Operational cautions
 
-## Minimal agent smoke test
-
-With the correct server running, use the exact model ID returned from the local endpoint:
-
-```fish
-hermes chat --oneshot --provider custom \
-    --base-url http://127.0.0.1:8080/v1 --api-key local \
-    --model "$HOME/Models/Qwen4-35B-A3B/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf" \
-    --max-turns 1 --format stream-json -q "Reply with exactly OK."
-```
-
-Use a fresh session and verify the server receives the request. A medium reasoning template error must be corrected before evaluating the model. Once a suite finishes or is cancelled, inspect surviving Hermes processes before restarting a server; closing the terminal did not prevent outstanding requests from resuming in a previous run.
-
-## Web research results
-
-The final six-task WR run used web-only toolsets and completed at stable desktop pressure. See [benchmarks](benchmarks.md) for the per-case measurements and [memory](memory.md) for the cache settings. Raw outputs are retained separately from Git. Do not re-run the suite simply because it exists.
+- Inspect the exact model ID returned by `/v1/models` when configuring clients.
+- Inspect surviving Hermes processes and outstanding requests before restarting a server. A closed terminal did not guarantee that agent requests had stopped in a previous run.
+- Do not infer task completion from exit code alone; inspect finish reason and output token caps.
+- Keep tool permissions scoped, especially writes and shell execution.
 
 ## OpenCode
 
-Custom provider `@ai-sdk/openai-compatible`, same loopback endpoint and model ID. Qwen4 context 65536, output 8192, tool_call true, reasoning true, low effort. Edit and bash ask; external_directory, webfetch and websearch deny. OpenCode is a separate agent client. See [agent coding evaluations](benchmarks.md) for the tests that established model choice.
-
-An output cap can terminate a generation without filling the context: one logged task completed exactly 8192 generated tokens and `truncated = 0`. Inspect API finish reason and output limit; do not treat that flag as proof the requested task finished.
+OpenCode was previously configured using `@ai-sdk/openai-compatible` against the same loopback API. Its recorded Qwen4 profile used context 65,536, output 8,192, tool calls and reasoning enabled at low effort; edit and bash required approval, while external-directory access and web tools were denied. Recheck the live config before using it with MiniCPM5; this is not a validated MiniCPM5 configuration.

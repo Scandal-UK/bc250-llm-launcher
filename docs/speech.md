@@ -1,29 +1,54 @@
 # Offline speech synthesis and recognition
 
-Speech models in `~/Models/Speech`: `en_GB-jenny_dioco-medium.onnx` and matching `.onnx.json` (preferred female voice, user approved); `en_GB-alan-medium` benchmarked; `whisper-base.en` faster-whisper CPU INT8 four threads. Hermes active venv has piper, faster_whisper, ctranslate2, onnxruntime. Alan Piper short 3.34s audio in .208s, long 90.65s in 2.95s; resident RSS ~460 MiB after repeated generation. Whisper load .268s, short .709s, long 11.23s, combined peak RSS ~873 MiB. Technical recognition imperfect (Vulkan/backend); no microphone currently, headset may be available later. Jenny quality approved but memory not independently measured. On-demand speech first; simultaneous speech+LLM not yet validated.
+Updated 18 December 2026. Speech is no longer only a standalone experiment: both Piper TTS and faster-whisper CPU INT8 STT have been exercised through Hermes, and a MiniCPM5-plus-speech concurrency test passed. This does **not** establish safe coexistence with the larger Qwen4 profile or with image generation.
 
-## Results and dependencies
+## Models and runtime
 
-| Measurement | Recorded result |
-|---|---|
-| Alan TTS short | 3.34 s audio in 0.208 s |
-| Alan TTS long | 90.65 s audio in 2.95 s |
-| Piper warmed resident RSS | ~460 MiB |
-| Whisper CPU INT8 model load | 0.268 s |
-| STT short / long inference | 0.709 / 11.23 s |
-| Combined peak process RSS | ~873 MiB |
-| Synthetic word error rate | Short 0%; extended ~0.43%; technical ~13.6% |
+Speech assets are under `~/Models/Speech`. The approved voice is Piper Jenny (`en_GB-jenny_dioco-medium.onnx` and matching `.onnx.json`). An earlier Alan voice was used for baseline timing. Recognition uses `whisper-base.en` with faster-whisper, CPU INT8 and four threads. The Hermes-managed Python environment provides `piper`, `faster_whisper`, `ctranslate2` and `onnxruntime`; use `hermes doctor` to identify the active environment rather than hard-coding a versioned venv path.
 
-No swapouts were observed in the separate speech benchmark. These measurements are for the Alan baseline, not Jenny. Jenny has been listened to and approved; no separate memory measurement is yet recorded. Synthetic pronunciation and transcription are not proof of microphone quality.
+## Standalone engine measurements
 
-Piper and faster-whisper packages are available in the active Hermes-managed venv along with ctranslate2 and onnxruntime. Find the current interpreter via `hermes doctor`. Do not install packages system-wide or use a stale hard-coded venv generation.
+The 17 December speech benchmark recorded the following results. These are measured on the speech-only setup, not with the language model resident.
 
-## Next experiment: coexistence with Qwen4
+| Operation | Time | Audio duration | Peak process RSS | Notes |
+|---|---:|---:|---:|---|
+| Piper load | 1.561 s | — | 177 MiB | Initial load |
+| Piper short TTS | 0.213 s | 3.36 s | 251 MiB | RTF 0.063 |
+| Piper long TTS | 4.070 s | 90.58 s | 383 MiB | RTF 0.045 |
+| Piper technical TTS | 0.516 s | 11.87 s | 422 MiB | RTF 0.043 |
+| Whisper load while Piper resident | 0.450 s | — | 562 MiB | Both engines resident |
+| Whisper short STT | 0.786 s | 3.36 s | 682 MiB | WER 0% |
+| Whisper long STT | 10.235 s | 90.58 s | 848 MiB | WER 0% on repeated synthetic text |
+| Whisper technical STT | 0.936 s | 11.87 s | 807 MiB | WER 13.6% |
 
-1. Start the [validated Qwen4 64K server](language-server.md) and [watchdog](memory.md), confirm idle headroom and responsiveness. Preserve a new log for each run.
-2. Generate a short known phrase with the approved Jenny voice in a standalone on-demand process. Measure cold load, synthesis, peak system memory, swap and pressure, and confirm headroom returns after exit. Repeat only if the first is safe.
-3. Separately recognise the prerecorded WAV using the base.en CPU INT8 Whisper model (four CPU threads). Measure peak/recovery and transcript; a microphone is not required.
-4. Do not use the old combined benchmark unchanged for this experiment: it deliberately keeps both modules resident and imports both engines. Its ~873 MiB measured RSS exceeds the current idle margin above the watchdog threshold. Do not lower thresholds to force success.
-5. If either process triggers the watchdog or makes the desktop unresponsive, record a failed coexistence test; design a sequential unload/reload workflow rather than assuming the GPU and CPU pools are independent.
+The benchmark used four CPU threads. Lowest available system memory during the speech-only run was about 2.20 GiB. Swap use increased during the long transcription; the speech benchmark therefore provides a workload baseline, not a claim of zero paging. Repeated short STT checks after the long run were around 0.75–0.77 s with zero WER on the synthetic phrase. Technical vocabulary remains a weakness (`Vulcan` was transcribed for `Vulkan`). Synthetic audio does not establish microphone or noisy-room performance.
 
-Only after this gate integrate into Hermes. Voice activation and microphone capture remain unverified. A USB headset may be available later.
+## MiniCPM5 plus speech concurrency gate — PASS
+
+On 17 December, Piper and Whisper were exercised alongside a resident MiniCPM5 language workload. The recorded speech run retained a minimum of approximately 2.39 GiB available RAM, speech-process RSS around 850 MiB, swap growth around 195 MiB and peak memory PSI around 0.45%. During concurrent LLM generation, available RAM reached approximately 2.20 GiB, peak PSI was around 0.68%, and swap growth was around 542 MiB. The desktop remained usable and the test completed.
+
+| Metric | LLM baseline | LLM with speech | Change |
+|---|---:|---:|---:|
+| Generation rate | 125.91 tokens/s | 114.63 tokens/s | −8.96% |
+| Speech task duration | 21.39 s | 23.33 s | +9.1% |
+
+This is a successful measured coexistence case for the tested MiniCPM5 profile and speech workload. It is not a universal concurrency guarantee. It must not be extrapolated to Qwen4 64K, vision, FLUX image generation, or different speech models/longer recordings. Keep the watchdog and monitor available RAM, swap growth and PSI.
+
+## Hermes integration — PASS
+
+Hermes Agent v1.0.6 was upgraded and configured with custom provider `bc250`; `minicpm5` was selected as its default model. `hermes doctor` passed all checks and a model smoke test returned `OK` in 2.151 s.
+
+- TTS: Hermes discovered and invoked `text_to_speech`; Piper generated a valid 22.05 kHz mono MP3 (28,543 bytes). The tool call took 2.061 s and the complete agent interaction took 21.003 s.
+- STT: after moving the integration import to `speech.transcription.transcriber`, Hermes successfully transcribed the prerecorded sample. The local Whisper test completed in 2.682 s.
+
+These are functional integration checks, not a full conversational voice loop. Microphone capture, wake-word/activation, streaming speech, interruption and end-to-end latency remain unverified.
+
+## Operational policy and next work
+
+1. Retain Piper Jenny as the approved voice and faster-whisper `base.en` CPU INT8 as the current recognition model.
+2. Use the successful MiniCPM5 concurrency result as the current supported speech-composition baseline. Keep memory monitoring active.
+3. Do not claim Qwen4-plus-speech coexistence is validated. If that combination is needed, run a separate controlled test with the existing watchdog and a fresh evidence file.
+4. Implement speech through Hermes' existing tools rather than creating a parallel speech framework.
+5. Add microphone capture and interactive voice only after a deliberate UX and lifecycle design.
+
+Raw results: `evidence/speech-2026-12-17.json`, `evidence/minicpm5-speech-baseline.json`, `evidence/minicpm5-speech-concurrent.json`, and `evidence/hermes-piper-smoke.jsonl`.

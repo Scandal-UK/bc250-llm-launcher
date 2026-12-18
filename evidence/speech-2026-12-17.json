@@ -1,0 +1,2145 @@
+{
+  "threads": 4,
+  "results": [
+    {
+      "case": "piper-load",
+      "seconds": 1.5608167489990592,
+      "before": {
+        "MemAvailable": 2869960,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501020,
+        "rss_kib": 87068,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+        "vmstat": {
+          "pswpin": 11157,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2773300,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 181392,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 181392,
+      "min_available_kib": 2773300,
+      "samples": [
+        {
+          "MemAvailable": 2869960,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501020,
+          "rss_kib": 87068,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11157,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2777604,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 177800,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2777604,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 177940,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2776864,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 178004,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2776864,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 178004,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2776864,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 178008,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2776864,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 178008,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2776864,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 178008,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2773300,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 181392,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ]
+    },
+    {
+      "case": "TTS-short",
+      "seconds": 0.21275740999953996,
+      "before": {
+        "MemAvailable": 2773300,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 181396,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2724932,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 256644,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3288547\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3262566\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 256644,
+      "min_available_kib": 2724932,
+      "samples": [
+        {
+          "MemAvailable": 2773300,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 181396,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3287732\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3261923\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2726656,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 256172,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3288547\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3262566\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2724932,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 256644,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3288547\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3262566\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ],
+      "audio_seconds": 3.355283446712018,
+      "rtf": 0.06340966817811765,
+      "text": "The quick brown fox jumps over the lazy dog."
+    },
+    {
+      "case": "TTS-long",
+      "seconds": 4.069590060998962,
+      "before": {
+        "MemAvailable": 2724932,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 256644,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3288547\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3262566\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2584360,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 392548,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 392552,
+      "min_available_kib": 2583740,
+      "samples": [
+        {
+          "MemAvailable": 2724932,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 256644,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3288547\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3262566\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2700876,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 275096,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3288757\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3262717\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2642484,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 332284,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3289134\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263030\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2634980,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 341272,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3289479\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263275\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2633948,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 341476,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3289479\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263275\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2633620,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 341512,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3289479\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263275\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2594012,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 384468,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3289682\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263477\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2593508,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 388876,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290284\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263813\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2585660,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392460,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2584216,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392460,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2584064,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392464,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2583740,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392464,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2583852,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392532,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2583940,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392540,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2584020,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392540,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2584020,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392544,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2584052,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392548,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2583916,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392548,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2583916,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392548,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2584320,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392552,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2584360,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392552,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2584360,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392548,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ],
+      "audio_seconds": 90.58104308390023,
+      "rtf": 0.04492761313456641,
+      "text": "The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. "
+    },
+    {
+      "case": "TTS-technical",
+      "seconds": 0.515846895001232,
+      "before": {
+        "MemAvailable": 2584360,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 392548,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2590580,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432084,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 432084,
+      "min_available_kib": 2581216,
+      "samples": [
+        {
+          "MemAvailable": 2584360,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 392548,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290357\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263885\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2590800,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 395192,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290370\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3263899\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2581216,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 403404,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3290499\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264028\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2590580,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432084,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ],
+      "audio_seconds": 11.865396825396825,
+      "rtf": 0.04347489617010598,
+      "text": "The Vulkan backend uses shared memory. The application exposes an HTTPS API and uses asynchronous methods, dependency injection, and a concurrent dictionary."
+    },
+    {
+      "case": "TTS-repeat-1",
+      "seconds": 0.14520956200067303,
+      "before": {
+        "MemAvailable": 2590580,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432084,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2588180,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432084,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 432084,
+      "min_available_kib": 2588180,
+      "samples": [
+        {
+          "MemAvailable": 2590580,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432084,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2588180,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432084,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ]
+    },
+    {
+      "case": "TTS-repeat-2",
+      "seconds": 0.15632653200009372,
+      "before": {
+        "MemAvailable": 2588180,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432084,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2588112,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432088,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 432088,
+      "min_available_kib": 2588112,
+      "samples": [
+        {
+          "MemAvailable": 2588180,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432084,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2588112,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432088,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ]
+    },
+    {
+      "case": "TTS-repeat-3",
+      "seconds": 0.15295333200083405,
+      "before": {
+        "MemAvailable": 2588112,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432092,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2586248,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432092,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 432092,
+      "min_available_kib": 2586248,
+      "samples": [
+        {
+          "MemAvailable": 2588112,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432092,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2586248,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432092,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ]
+    },
+    {
+      "case": "TTS-repeat-4",
+      "seconds": 0.14890487899901927,
+      "before": {
+        "MemAvailable": 2584304,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432092,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2583016,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432092,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291918\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264865\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 432092,
+      "min_available_kib": 2583016,
+      "samples": [
+        {
+          "MemAvailable": 2584304,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432092,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291804\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264864\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2583016,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432092,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291918\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264865\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ]
+    },
+    {
+      "case": "TTS-repeat-5",
+      "seconds": 0.14145796099910513,
+      "before": {
+        "MemAvailable": 2583016,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432092,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291918\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264865\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2582980,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432096,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291918\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264865\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "peak_rss_kib": 432096,
+      "min_available_kib": 2582980,
+      "samples": [
+        {
+          "MemAvailable": 2583016,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432092,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291918\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264865\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2582980,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432096,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291918\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264865\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        }
+      ]
+    },
+    {
+      "case": "whisper-load-with-piper",
+      "seconds": 0.45000264500049525,
+      "before": {
+        "MemAvailable": 2582980,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 432096,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291918\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264865\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 156635
+        }
+      },
+      "after": {
+        "MemAvailable": 2438420,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 558420,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3293830\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3266776\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 158171
+        }
+      },
+      "peak_rss_kib": 575644,
+      "min_available_kib": 2438308,
+      "samples": [
+        {
+          "MemAvailable": 2582980,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 432096,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3291918\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3264865\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2438708,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 575644,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3293207\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3266153\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 156635
+          }
+        },
+        {
+          "MemAvailable": 2438308,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 558100,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3293830\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3266776\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 158171
+          }
+        },
+        {
+          "MemAvailable": 2438420,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 558420,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3293830\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3266776\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 158171
+          }
+        }
+      ]
+    },
+    {
+      "case": "STT-short",
+      "seconds": 0.786113526999543,
+      "before": {
+        "MemAvailable": 2438420,
+        "SwapTotal": 33554428,
+        "SwapFree": 32501024,
+        "rss_kib": 558424,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3293830\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3266776\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 158171
+        }
+      },
+      "after": {
+        "MemAvailable": 2460672,
+        "SwapTotal": 33554428,
+        "SwapFree": 32500472,
+        "rss_kib": 610480,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3300635\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3273329\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 160392
+        }
+      },
+      "peak_rss_kib": 698060,
+      "min_available_kib": 2310448,
+      "samples": [
+        {
+          "MemAvailable": 2438420,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 558424,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3293830\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3266776\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 158171
+          }
+        },
+        {
+          "MemAvailable": 2310448,
+          "SwapTotal": 33554428,
+          "SwapFree": 32501024,
+          "rss_kib": 698060,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3294456\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3267243\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 159067
+          }
+        },
+        {
+          "MemAvailable": 2451020,
+          "SwapTotal": 33554428,
+          "SwapFree": 32500656,
+          "rss_kib": 634496,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3299097\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3271794\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 159357
+          }
+        },
+        {
+          "MemAvailable": 2459212,
+          "SwapTotal": 33554428,
+          "SwapFree": 32500472,
+          "rss_kib": 634472,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3300635\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3273329\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 160392
+          }
+        },
+        {
+          "MemAvailable": 2460672,
+          "SwapTotal": 33554428,
+          "SwapFree": 32500472,
+          "rss_kib": 610480,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3300635\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3273329\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 160392
+          }
+        }
+      ],
+      "transcript": "The quick brown fox jumps over the lazy dog.",
+      "reference": "The quick brown fox jumps over the lazy dog.",
+      "wer": 0.0,
+      "audio_seconds": 3.355283446712018,
+      "rtf": 0.23429124230022602
+    },
+    {
+      "case": "STT-long",
+      "seconds": 10.235005087999525,
+      "before": {
+        "MemAvailable": 2460672,
+        "SwapTotal": 33554428,
+        "SwapFree": 32500472,
+        "rss_kib": 610480,
+        "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3300635\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3273329\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 160392
+        }
+      },
+      "after": {
+        "MemAvailable": 2421352,
+        "SwapTotal": 33554428,
+        "SwapFree": 32364804,
+        "rss_kib": 797480,
+        "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3383678\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3356256\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 169687
+        }
+      },
+      "peak_rss_kib": 867808,
+      "min_available_kib": 2324720,
+      "samples": [
+        {
+          "MemAvailable": 2460672,
+          "SwapTotal": 33554428,
+          "SwapFree": 32500472,
+          "rss_kib": 610480,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.06 total=3300635\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3273329\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 160392
+          }
+        },
+        {
+          "MemAvailable": 2460972,
+          "SwapTotal": 33554428,
+          "SwapFree": 32500472,
+          "rss_kib": 648200,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3301168\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3273862\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 160392
+          }
+        },
+        {
+          "MemAvailable": 2436552,
+          "SwapTotal": 33554428,
+          "SwapFree": 32500472,
+          "rss_kib": 680836,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3302767\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3275461\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 162312
+          }
+        },
+        {
+          "MemAvailable": 2375140,
+          "SwapTotal": 33554428,
+          "SwapFree": 32488980,
+          "rss_kib": 717780,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3311297\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3283989\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 162312
+          }
+        },
+        {
+          "MemAvailable": 2457556,
+          "SwapTotal": 33554428,
+          "SwapFree": 32475956,
+          "rss_kib": 673724,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3315947\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3288639\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 162312
+          }
+        },
+        {
+          "MemAvailable": 2444932,
+          "SwapTotal": 33554428,
+          "SwapFree": 32475956,
+          "rss_kib": 673724,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3315947\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3288639\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 162312
+          }
+        },
+        {
+          "MemAvailable": 2446084,
+          "SwapTotal": 33554428,
+          "SwapFree": 32475956,
+          "rss_kib": 675292,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3315947\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3288639\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 162312
+          }
+        },
+        {
+          "MemAvailable": 2443492,
+          "SwapTotal": 33554428,
+          "SwapFree": 32475956,
+          "rss_kib": 678360,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3315947\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3288639\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 162312
+          }
+        },
+        {
+          "MemAvailable": 2359168,
+          "SwapTotal": 33554428,
+          "SwapFree": 32471360,
+          "rss_kib": 751736,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3316907\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3289599\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 162312
+          }
+        },
+        {
+          "MemAvailable": 2430868,
+          "SwapTotal": 33554428,
+          "SwapFree": 32463776,
+          "rss_kib": 681420,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3322512\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3295204\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 162412
+          }
+        },
+        {
+          "MemAvailable": 2386924,
+          "SwapTotal": 33554428,
+          "SwapFree": 32447420,
+          "rss_kib": 751740,
+          "psi": "some avg10=0.00 avg60=0.01 avg300=0.05 total=3334966\nfull avg10=0.00 avg60=0.01 avg300=0.05 total=3307658\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 163180
+          }
+        },
+        {
+          "MemAvailable": 2443944,
+          "SwapTotal": 33554428,
+          "SwapFree": 32447420,
+          "rss_kib": 684384,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3334966\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3307658\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 163180
+          }
+        },
+        {
+          "MemAvailable": 2442560,
+          "SwapTotal": 33554428,
+          "SwapFree": 32447212,
+          "rss_kib": 688692,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3335062\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3307753\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 163392
+          }
+        },
+        {
+          "MemAvailable": 2450508,
+          "SwapTotal": 33554428,
+          "SwapFree": 32443464,
+          "rss_kib": 688696,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3336559\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3309251\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 163520
+          }
+        },
+        {
+          "MemAvailable": 2440804,
+          "SwapTotal": 33554428,
+          "SwapFree": 32443376,
+          "rss_kib": 698140,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3336815\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3309506\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 164449
+          }
+        },
+        {
+          "MemAvailable": 2447932,
+          "SwapTotal": 33554428,
+          "SwapFree": 32443376,
+          "rss_kib": 688696,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3336815\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3309506\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 164449
+          }
+        },
+        {
+          "MemAvailable": 2346172,
+          "SwapTotal": 33554428,
+          "SwapFree": 32441976,
+          "rss_kib": 827308,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3340457\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3313143\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165747
+          }
+        },
+        {
+          "MemAvailable": 2343832,
+          "SwapTotal": 33554428,
+          "SwapFree": 32441980,
+          "rss_kib": 827308,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3340457\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3313143\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165747
+          }
+        },
+        {
+          "MemAvailable": 2343832,
+          "SwapTotal": 33554428,
+          "SwapFree": 32441980,
+          "rss_kib": 827308,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3340457\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3313143\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165747
+          }
+        },
+        {
+          "MemAvailable": 2343832,
+          "SwapTotal": 33554428,
+          "SwapFree": 32441980,
+          "rss_kib": 827312,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3340457\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3313143\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165747
+          }
+        },
+        {
+          "MemAvailable": 2343664,
+          "SwapTotal": 33554428,
+          "SwapFree": 32441956,
+          "rss_kib": 827316,
+          "psi": "some avg10=0.18 avg60=0.04 avg300=0.06 total=3340457\nfull avg10=0.18 avg60=0.04 avg300=0.06 total=3313143\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165747
+          }
+        },
+        {
+          "MemAvailable": 2345132,
+          "SwapTotal": 33554428,
+          "SwapFree": 32441932,
+          "rss_kib": 827316,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3340457\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3313143\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165747
+          }
+        },
+        {
+          "MemAvailable": 2444364,
+          "SwapTotal": 33554428,
+          "SwapFree": 32441772,
+          "rss_kib": 721720,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3340463\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3313149\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165747
+          }
+        },
+        {
+          "MemAvailable": 2368736,
+          "SwapTotal": 33554428,
+          "SwapFree": 32426452,
+          "rss_kib": 827336,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3349837\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3322427\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165879
+          }
+        },
+        {
+          "MemAvailable": 2368736,
+          "SwapTotal": 33554428,
+          "SwapFree": 32426452,
+          "rss_kib": 827340,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3349837\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3322427\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165879
+          }
+        },
+        {
+          "MemAvailable": 2368644,
+          "SwapTotal": 33554428,
+          "SwapFree": 32426452,
+          "rss_kib": 827340,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3349837\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3322427\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165879
+          }
+        },
+        {
+          "MemAvailable": 2362052,
+          "SwapTotal": 33554428,
+          "SwapFree": 32426452,
+          "rss_kib": 827340,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3349837\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3322427\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 165879
+          }
+        },
+        {
+          "MemAvailable": 2362244,
+          "SwapTotal": 33554428,
+          "SwapFree": 32426216,
+          "rss_kib": 827328,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3349875\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3322465\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 166011
+          }
+        },
+        {
+          "MemAvailable": 2361876,
+          "SwapTotal": 33554428,
+          "SwapFree": 32425796,
+          "rss_kib": 827312,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3349937\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3322527\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 166267
+          }
+        },
+        {
+          "MemAvailable": 2357440,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424764,
+          "rss_kib": 827348,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3353104\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3325694\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167556
+          }
+        },
+        {
+          "MemAvailable": 2357152,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424764,
+          "rss_kib": 827348,
+          "psi": "some avg10=0.14 avg60=0.04 avg300=0.06 total=3353104\nfull avg10=0.14 avg60=0.04 avg300=0.06 total=3325694\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167556
+          }
+        },
+        {
+          "MemAvailable": 2357048,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424764,
+          "rss_kib": 827352,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353104\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325694\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167556
+          }
+        },
+        {
+          "MemAvailable": 2356544,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424764,
+          "rss_kib": 827352,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353104\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325694\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167556
+          }
+        },
+        {
+          "MemAvailable": 2356544,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424764,
+          "rss_kib": 827356,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353104\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325694\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167556
+          }
+        },
+        {
+          "MemAvailable": 2356544,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424764,
+          "rss_kib": 827356,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353104\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325694\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167556
+          }
+        },
+        {
+          "MemAvailable": 2369268,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424168,
+          "rss_kib": 827488,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353357\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325944\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167686
+          }
+        },
+        {
+          "MemAvailable": 2370776,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424168,
+          "rss_kib": 827488,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353357\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325944\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167686
+          }
+        },
+        {
+          "MemAvailable": 2370776,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424168,
+          "rss_kib": 827488,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353357\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325944\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167686
+          }
+        },
+        {
+          "MemAvailable": 2370776,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424168,
+          "rss_kib": 827492,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353357\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325944\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167686
+          }
+        },
+        {
+          "MemAvailable": 2370776,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424168,
+          "rss_kib": 827492,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353357\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325944\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167686
+          }
+        },
+        {
+          "MemAvailable": 2370776,
+          "SwapTotal": 33554428,
+          "SwapFree": 32424168,
+          "rss_kib": 827492,
+          "psi": "some avg10=0.12 avg60=0.04 avg300=0.06 total=3353357\nfull avg10=0.12 avg60=0.04 avg300=0.06 total=3325944\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167686
+          }
+        },
+        {
+          "MemAvailable": 2378644,
+          "SwapTotal": 33554428,
+          "SwapFree": 32423680,
+          "rss_kib": 797488,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3354280\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3326859\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 167997
+          }
+        },
+        {
+          "MemAvailable": 2324720,
+          "SwapTotal": 33554428,
+          "SwapFree": 32421824,
+          "rss_kib": 867804,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3356459\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3329038\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 168528
+          }
+        },
+        {
+          "MemAvailable": 2382736,
+          "SwapTotal": 33554428,
+          "SwapFree": 32420168,
+          "rss_kib": 797488,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3357401\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3329980\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169281
+          }
+        },
+        {
+          "MemAvailable": 2382232,
+          "SwapTotal": 33554428,
+          "SwapFree": 32420168,
+          "rss_kib": 797488,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3357441\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3330020\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169281
+          }
+        },
+        {
+          "MemAvailable": 2382232,
+          "SwapTotal": 33554428,
+          "SwapFree": 32420168,
+          "rss_kib": 797488,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3357441\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3330020\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169281
+          }
+        },
+        {
+          "MemAvailable": 2381440,
+          "SwapTotal": 33554428,
+          "SwapFree": 32420168,
+          "rss_kib": 797488,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3357441\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3330020\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169281
+          }
+        },
+        {
+          "MemAvailable": 2381188,
+          "SwapTotal": 33554428,
+          "SwapFree": 32420168,
+          "rss_kib": 797488,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3357441\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3330020\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169281
+          }
+        },
+        {
+          "MemAvailable": 2325320,
+          "SwapTotal": 33554428,
+          "SwapFree": 32396972,
+          "rss_kib": 867808,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3374194\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3346773\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169567
+          }
+        },
+        {
+          "MemAvailable": 2407100,
+          "SwapTotal": 33554428,
+          "SwapFree": 32379424,
+          "rss_kib": 797492,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3381176\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3353755\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169687
+          }
+        },
+        {
+          "MemAvailable": 2421416,
+          "SwapTotal": 33554428,
+          "SwapFree": 32364804,
+          "rss_kib": 797492,
+          "psi": "some avg10=0.09 avg60=0.04 avg300=0.06 total=3383674\nfull avg10=0.09 avg60=0.03 avg300=0.06 total=3356252\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169687
+          }
+        },
+        {
+          "MemAvailable": 2421352,
+          "SwapTotal": 33554428,
+          "SwapFree": 32364804,
+          "rss_kib": 797492,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3383678\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3356256\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169687
+          }
+        },
+        {
+          "MemAvailable": 2421352,
+          "SwapTotal": 33554428,
+          "SwapFree": 32364804,
+          "rss_kib": 797480,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3383678\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3356256\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169687
+          }
+        }
+      ],
+      "transcript": "The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results.",
+      "reference": "The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. The purpose of this experiment is to measure speech synthesis and recognition on a local computer. We want to understand the memory requirements and processing time before combining these components with a language model. Each measurement is recorded independently so that we can compare the results. ",
+      "wer": 0.0,
+      "audio_seconds": 90.58104308390023,
+      "rtf": 0.11299279340953718
+    },
+    {
+      "case": "STT-technical",
+      "seconds": 0.9363112630016985,
+      "before": {
+        "MemAvailable": 2421016,
+        "SwapTotal": 33554428,
+        "SwapFree": 32364828,
+        "rss_kib": 797492,
+        "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3383683\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3356262\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 169687
+        }
+      },
+      "after": {
+        "MemAvailable": 2471888,
+        "SwapTotal": 33554428,
+        "SwapFree": 32304712,
+        "rss_kib": 755748,
+        "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3399029\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3371608\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 169905
+        }
+      },
+      "peak_rss_kib": 826680,
+      "min_available_kib": 2397664,
+      "samples": [
+        {
+          "MemAvailable": 2421016,
+          "SwapTotal": 33554428,
+          "SwapFree": 32364828,
+          "rss_kib": 797492,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3383683\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3356262\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169687
+          }
+        },
+        {
+          "MemAvailable": 2426264,
+          "SwapTotal": 33554428,
+          "SwapFree": 32356048,
+          "rss_kib": 797500,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3387255\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3359834\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169687
+          }
+        },
+        {
+          "MemAvailable": 2460136,
+          "SwapTotal": 33554428,
+          "SwapFree": 32338936,
+          "rss_kib": 801884,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3391132\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3363710\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2397664,
+          "SwapTotal": 33554428,
+          "SwapFree": 32305500,
+          "rss_kib": 826680,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3399010\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3371588\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2472276,
+          "SwapTotal": 33554428,
+          "SwapFree": 32304712,
+          "rss_kib": 755704,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3399014\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3371592\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2471888,
+          "SwapTotal": 33554428,
+          "SwapFree": 32304712,
+          "rss_kib": 755748,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3399029\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3371608\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        }
+      ],
+      "transcript": "The Vulcan back-end uses shared memory. The application exposes an HTTPS API and uses asynchronous methods, dependency injection, and a concurrent dictionary.",
+      "reference": "The Vulkan backend uses shared memory. The application exposes an HTTPS API and uses asynchronous methods, dependency injection, and a concurrent dictionary.",
+      "wer": 0.13636363636363635,
+      "audio_seconds": 11.865396825396825,
+      "rtf": 0.07891107872579597
+    },
+    {
+      "case": "STT-short",
+      "seconds": 0.7538716569997632,
+      "before": {
+        "MemAvailable": 2471888,
+        "SwapTotal": 33554428,
+        "SwapFree": 32304716,
+        "rss_kib": 755748,
+        "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3399031\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3371609\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 169905
+        }
+      },
+      "after": {
+        "MemAvailable": 2493508,
+        "SwapTotal": 33554428,
+        "SwapFree": 32217328,
+        "rss_kib": 669656,
+        "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3415117\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3387691\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 169905
+        }
+      },
+      "peak_rss_kib": 768920,
+      "min_available_kib": 2420572,
+      "samples": [
+        {
+          "MemAvailable": 2471888,
+          "SwapTotal": 33554428,
+          "SwapFree": 32304716,
+          "rss_kib": 755748,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3399031\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3371609\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2470884,
+          "SwapTotal": 33554428,
+          "SwapFree": 32289532,
+          "rss_kib": 740812,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3401847\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3374422\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2420572,
+          "SwapTotal": 33554428,
+          "SwapFree": 32246996,
+          "rss_kib": 768920,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3410839\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3383413\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2493472,
+          "SwapTotal": 33554428,
+          "SwapFree": 32217328,
+          "rss_kib": 669652,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3415108\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3387682\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2493508,
+          "SwapTotal": 33554428,
+          "SwapFree": 32217328,
+          "rss_kib": 669656,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3415117\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3387691\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        }
+      ],
+      "transcript": "The quick brown fox jumps over the lazy dog.",
+      "reference": "The quick brown fox jumps over the lazy dog.",
+      "wer": 0.0,
+      "audio_seconds": 3.355283446712018,
+      "rtf": 0.22468195875925578
+    },
+    {
+      "case": "STT-short",
+      "seconds": 0.76896675900025,
+      "before": {
+        "MemAvailable": 2493508,
+        "SwapTotal": 33554428,
+        "SwapFree": 32217328,
+        "rss_kib": 669656,
+        "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3415118\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3387692\n",
+        "vmstat": {
+          "pswpin": 11158,
+          "pswpout": 169905
+        }
+      },
+      "after": {
+        "MemAvailable": 2468356,
+        "SwapTotal": 33554428,
+        "SwapFree": 32132648,
+        "rss_kib": 591640,
+        "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3431297\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3403473\n",
+        "vmstat": {
+          "pswpin": 11179,
+          "pswpout": 169905
+        }
+      },
+      "peak_rss_kib": 673304,
+      "min_available_kib": 2412164,
+      "samples": [
+        {
+          "MemAvailable": 2493508,
+          "SwapTotal": 33554428,
+          "SwapFree": 32217328,
+          "rss_kib": 669656,
+          "psi": "some avg10=0.26 avg60=0.07 avg300=0.07 total=3415118\nfull avg10=0.26 avg60=0.07 avg300=0.06 total=3387692\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2488948,
+          "SwapTotal": 33554428,
+          "SwapFree": 32203540,
+          "rss_kib": 656084,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3417599\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3389779\n",
+          "vmstat": {
+            "pswpin": 11158,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2412164,
+          "SwapTotal": 33554428,
+          "SwapFree": 32168664,
+          "rss_kib": 673304,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3424998\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3397177\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2468244,
+          "SwapTotal": 33554428,
+          "SwapFree": 32132648,
+          "rss_kib": 591656,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3431295\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3403471\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2468356,
+          "SwapTotal": 33554428,
+          "SwapFree": 32132648,
+          "rss_kib": 591640,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3431297\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3403473\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        }
+      ],
+      "transcript": "The quick brown fox jumps over the lazy dog.",
+      "reference": "The quick brown fox jumps over the lazy dog.",
+      "wer": 0.0,
+      "audio_seconds": 3.355283446712018,
+      "rtf": 0.22918086391592118
+    },
+    {
+      "case": "STT-short",
+      "seconds": 0.7567719059989031,
+      "before": {
+        "MemAvailable": 2468356,
+        "SwapTotal": 33554428,
+        "SwapFree": 32132648,
+        "rss_kib": 591640,
+        "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3431297\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3403473\n",
+        "vmstat": {
+          "pswpin": 11179,
+          "pswpout": 169905
+        }
+      },
+      "after": {
+        "MemAvailable": 2495792,
+        "SwapTotal": 33554428,
+        "SwapFree": 32059964,
+        "rss_kib": 519440,
+        "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3446792\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3418402\n",
+        "vmstat": {
+          "pswpin": 11179,
+          "pswpout": 169905
+        }
+      },
+      "peak_rss_kib": 615752,
+      "min_available_kib": 2408264,
+      "samples": [
+        {
+          "MemAvailable": 2468356,
+          "SwapTotal": 33554428,
+          "SwapFree": 32132648,
+          "rss_kib": 591640,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3431297\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3403473\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2472300,
+          "SwapTotal": 33554428,
+          "SwapFree": 32120268,
+          "rss_kib": 579348,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3434037\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3405650\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2408264,
+          "SwapTotal": 33554428,
+          "SwapFree": 32086216,
+          "rss_kib": 615752,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3440639\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3412249\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2495812,
+          "SwapTotal": 33554428,
+          "SwapFree": 32059940,
+          "rss_kib": 519456,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3446786\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3418396\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2495792,
+          "SwapTotal": 33554428,
+          "SwapFree": 32059964,
+          "rss_kib": 519440,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3446792\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3418402\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        }
+      ],
+      "transcript": "The quick brown fox jumps over the lazy dog.",
+      "reference": "The quick brown fox jumps over the lazy dog.",
+      "wer": 0.0,
+      "audio_seconds": 3.355283446712018,
+      "rtf": 0.22554634146945032
+    },
+    {
+      "case": "STT-short",
+      "seconds": 0.7742950709998695,
+      "before": {
+        "MemAvailable": 2495540,
+        "SwapTotal": 33554428,
+        "SwapFree": 32059964,
+        "rss_kib": 519440,
+        "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3446792\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3418402\n",
+        "vmstat": {
+          "pswpin": 11179,
+          "pswpout": 169905
+        }
+      },
+      "after": {
+        "MemAvailable": 2490720,
+        "SwapTotal": 33554428,
+        "SwapFree": 32000296,
+        "rss_kib": 458848,
+        "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3461735\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3433235\n",
+        "vmstat": {
+          "pswpin": 11179,
+          "pswpout": 169905
+        }
+      },
+      "peak_rss_kib": 519440,
+      "min_available_kib": 2464012,
+      "samples": [
+        {
+          "MemAvailable": 2495540,
+          "SwapTotal": 33554428,
+          "SwapFree": 32059964,
+          "rss_kib": 519440,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3446792\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3418402\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2497988,
+          "SwapTotal": 33554428,
+          "SwapFree": 32050776,
+          "rss_kib": 508436,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3448365\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3419865\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2464012,
+          "SwapTotal": 33554428,
+          "SwapFree": 32026428,
+          "rss_kib": 518032,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3453360\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3424861\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2467400,
+          "SwapTotal": 33554428,
+          "SwapFree": 32000296,
+          "rss_kib": 462924,
+          "psi": "some avg10=0.39 avg60=0.10 avg300=0.07 total=3461733\nfull avg10=0.39 avg60=0.10 avg300=0.07 total=3433233\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2490720,
+          "SwapTotal": 33554428,
+          "SwapFree": 32000296,
+          "rss_kib": 458848,
+          "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3461735\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3433235\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        }
+      ],
+      "transcript": "The quick brown fox jumps over the lazy dog.",
+      "reference": "The quick brown fox jumps over the lazy dog.",
+      "wer": 0.0,
+      "audio_seconds": 3.355283446712018,
+      "rtf": 0.23076890024258115
+    },
+    {
+      "case": "STT-short",
+      "seconds": 0.7667592210000294,
+      "before": {
+        "MemAvailable": 2490720,
+        "SwapTotal": 33554428,
+        "SwapFree": 32000296,
+        "rss_kib": 458848,
+        "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3461735\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3433235\n",
+        "vmstat": {
+          "pswpin": 11179,
+          "pswpout": 169905
+        }
+      },
+      "after": {
+        "MemAvailable": 2488020,
+        "SwapTotal": 33554428,
+        "SwapFree": 31945576,
+        "rss_kib": 414508,
+        "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3476028\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3447457\n",
+        "vmstat": {
+          "pswpin": 11179,
+          "pswpout": 169905
+        }
+      },
+      "peak_rss_kib": 478916,
+      "min_available_kib": 2446564,
+      "samples": [
+        {
+          "MemAvailable": 2490720,
+          "SwapTotal": 33554428,
+          "SwapFree": 32000296,
+          "rss_kib": 458848,
+          "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3461735\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3433235\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2490144,
+          "SwapTotal": 33554428,
+          "SwapFree": 31995936,
+          "rss_kib": 454568,
+          "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3463134\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3434578\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2446564,
+          "SwapTotal": 33554428,
+          "SwapFree": 31975296,
+          "rss_kib": 478916,
+          "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3469933\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3441366\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2487852,
+          "SwapTotal": 33554428,
+          "SwapFree": 31945576,
+          "rss_kib": 414524,
+          "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3476022\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3447452\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        },
+        {
+          "MemAvailable": 2488020,
+          "SwapTotal": 33554428,
+          "SwapFree": 31945576,
+          "rss_kib": 414508,
+          "psi": "some avg10=0.68 avg60=0.16 avg300=0.09 total=3476028\nfull avg10=0.68 avg60=0.16 avg300=0.08 total=3447457\n",
+          "vmstat": {
+            "pswpin": 11179,
+            "pswpout": 169905
+          }
+        }
+      ],
+      "transcript": "The quick brown fox jumps over the lazy dog.",
+      "reference": "The quick brown fox jumps over the lazy dog.",
+      "wer": 0.0,
+      "audio_seconds": 3.355283446712018,
+      "rtf": 0.22852293500014392
+    }
+  ]
+}

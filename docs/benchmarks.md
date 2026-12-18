@@ -37,6 +37,18 @@ Final warm Q8 run with host prompt cache and context checkpoints disabled: all e
 
 See [memory](memory.md) for the pressure trace and the limitations of comparing warm runs. Raw evidence is retained separately in the [evidence register](../benchmarks/evidence.md).
 
+## MiniCPM5 and speech concurrency (17 December 2026)
+
+A paired run compared the same 3,072-token MiniCPM5 generation with and without the speech workload. Generation rate changed from 125.91 to 114.63 tokens/s (−8.96%). The speech task sequence increased from 21.39 to 23.33 seconds (+9.1%). During the combined run, available RAM reached approximately 2.20 GiB, peak memory PSI was approximately 0.68%, and swap growth was approximately 542 MiB. The speech-only/concurrent measurements recorded around 2.39 GiB minimum available RAM, about 850 MiB speech RSS, approximately 195 MiB swap growth and 0.45% peak PSI.
+
+This is a workload-specific successful coexistence test, not evidence that Qwen4 64K, vision or FLUX generation can safely run with speech. Keep the memory watchdog active. See [speech](speech.md) for the engine timings and [evidence register](../benchmarks/evidence.md) for raw files.
+
+## MiniCPM5 agent checks (17 December 2026)
+
+The tested model was MiniCPM5-15B-A2.5B Q4_K_M (`b13368-7b923e60a`, alias `minicpm5`). Hermes agent checks HA-02, HA-06 and HA-07 each exited successfully and passed their recorded assertions (14.96 s, 9.75 s and 12.05 s respectively). Three selected web-research cases (WR-02, WR-03 and WR-06) completed with exit code zero and retrieved source URLs. WR-03 and WR-06 each recorded one reported tool error; automated checks explicitly require manual evidence review. These are targeted smoke/evaluation cases, not a replacement for the six-case Qwen4 WR suite or a complete accuracy comparison.
+
+Raw outputs: `evidence/HA-minicpm5.json` and `evidence/WR-minicpm5.json`. The MiniCPM5 speech concurrency comparison is recorded above.
+
 ## Historical initial inference baseline (29 November 2026)
 
 All three models were benchmarked using the same native Vulkan build and settings:
@@ -109,20 +121,13 @@ When updating llama.cpp or adding a model:
 2.  Repeat the short-context benchmark with the same parameters.
 3.  Test a representative interactive prompt, recording prompt and generation timings separately.
 4.  Compare shutdown memory allocations and physical memory pressure at the intended context sizes.
-5.  Update `MODELS` and [model selection](model-capabilities.md) only when the evidence supports the change.
+5.  Update `MODELS` and the baseline in this README only when the evidence supports the change.
 6.  Check the browser UI, API authentication, model switching and shutdown behaviour.
 
 The initial launcher has been syntax-checked but has not yet completed acceptance testing on the target desktop. Normal shutdown is implemented; abrupt termination of the launcher (for example SIGKILL) is not guaranteed to clean up the child server. The port is fixed at 8080, and model selection is locked while the server is running. Preferences are not persisted. The log is replaced on each start.
 
-Potential improvements include persistent preferences, configurable paths and port, automated lifecycle tests and full-context benchmarks. See [roadmap](roadmap.md) for current priorities. Keep the launcher independent of model downloads and system-level GPU tuning.
+Potential improvements include persistent preferences, configurable paths and port, live memory monitoring, automated lifecycle tests, IDE-specific setup instructions and full-context benchmarks. Keep the launcher independent of model downloads and system-level GPU tuning.
 
 ## Imaging benchmarks
 
 See [imaging findings](imaging.md) for fixed-seed generation and reference editing results, buffer sizes and the failed 2048 test. These are single-run wall-clock measurements, not repeated statistical benchmarks.
-
-See also [server stage timings](imaging-server.md) and [ESRGAN tile benchmarks](upscaling.md). Server stage sums are not full CLI wall-clock timings.
-
-
-## Vision and speech results
-
-Detailed test results live in [vision](vision.md) and [speech](speech.md). Image generation, reference edits and upscaling numbers remain in their respective documents above. [Video generation](video.md) is deferred.

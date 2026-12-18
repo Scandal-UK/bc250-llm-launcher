@@ -4,9 +4,9 @@ Baseline: 29–30 November 2026. Native stable-diffusion.cpp `master-1158-b3319c
 
 ## Models and settings
 
-Files under `~/Models/Imaging/`: diffusion weights in `diffusion_models/`, encoders in `text_encoders/`, VAE in `vae/`.
+Files under `~/Models/Imaging/FLUX2/`:
 
-| Component | Fast profile | Larger alternative |
+| Component | Fast profile | Quality profile |
 |---|---|---|
 | Diffusion | `flux-2-klein-4b-Q4_0.gguf` | `flux-2-klein-9b-Q4_0.gguf` |
 | Encoder | `Qwen3-4B-Q4_K_M.gguf` | `Qwen3-8B-Q4_K_M.gguf` |
@@ -37,8 +37,8 @@ Single-run elapsed seconds; buffer sizes as reported by engine (labelled MB in l
 |---|---:|---:|---:|
 | 4B single reference | 53.88 | 41.90 | 1947.5 |
 | 4B two references | 86.63 | 73.05 | 3585.5 |
-| 9B single reference | 108.23 | 93.23 | 2964.5 |
-| 9B two references | 185.09 | 166.57 | 4586.5 |
+| 9B single reference | Pending | — | — |
+| 9B two references | Pending | — | — |
 
 4B successfully changed red paint to British racing green while retaining composition and updating reflections. Two references produced both cars in the requested positions, with minor detail inconsistencies. Reference images increase compute requirements; generation resolution limits cannot be assumed safe for editing. Two-reference VAE encoding used 848.5 MB compute buffer per encoding pass; decoding remained 1984 MB. No obvious tile seams in the inspected outputs.
 
@@ -64,9 +64,9 @@ Run from `~/Projects/stable-diffusion.cpp` with the LLM stopped. Create `results
 ```fish
 mkdir -p results
 time ./build/bin/sd-cli \
-    --diffusion-model ~/Models/Imaging/diffusion_models/flux-2-klein-4b-Q4_0.gguf \
-    --llm ~/Models/Imaging/text_encoders/Qwen3-4B-Q4_K_M.gguf \
-    --vae ~/Models/Imaging/vae/flux2-vae.safetensors \
+    --diffusion-model ~/Models/Imaging/FLUX2/flux-2-klein-4b-Q4_0.gguf \
+    --llm ~/Models/Imaging/FLUX2/Qwen3-4B-Q4_K_M.gguf \
+    --vae ~/Models/Imaging/FLUX2/flux2-vae.safetensors \
     --backend vulkan0 --auto-fit on --flash-attn on \
     --vae-tiling --vae-tile-size 512 --cfg-scale 1.0 \
     --sampling-method euler --steps 4 -W 1024 -H 1024 -s 42 \
@@ -74,13 +74,13 @@ time ./build/bin/sd-cli \
     -o results/klein-4b-1024-tiled512-seed42.png -v 2>&1 | tee results/klein-4b-1024-tiled512-seed42.log
 ```
 
-For the verified 9B editing test:
+For the pending 9B editing test:
 
 ```fish
 time ./build/bin/sd-cli \
-    --diffusion-model ~/Models/Imaging/diffusion_models/flux-2-klein-9b-Q4_0.gguf \
-    --llm ~/Models/Imaging/text_encoders/Qwen3-8B-Q4_K_M.gguf \
-    --vae ~/Models/Imaging/vae/flux2-vae.safetensors \
+    --diffusion-model ~/Models/Imaging/FLUX2/flux-2-klein-9b-Q4_0.gguf \
+    --llm ~/Models/Imaging/FLUX2/Qwen3-8B-Q4_K_M.gguf \
+    --vae ~/Models/Imaging/FLUX2/flux2-vae.safetensors \
     --backend vulkan0 --auto-fit on --flash-attn on \
     --vae-tiling --vae-tile-size 512 --cfg-scale 1.0 \
     --sampling-method euler --steps 4 -W 1024 -H 1024 -s 42 \
@@ -100,8 +100,6 @@ watch -n 1 'free -h; cat /proc/pressure/memory; cat /sys/class/drm/card*/device/
 
 Record engine revision, exact filenames, seed, elapsed time, sampling time, compute buffers, memory pressure and visual observations. Stop if desktop becomes unresponsive or sustained swapping occurs.
 
-## Conclusions and next steps
+## Next steps
 
-4B is the default: 9B single-reference editing was successful but took twice as long; its dual-reference output introduced unrequested racing stripes and altered details. Larger is not automatically better for instruction adherence. Both 9B editing tests logged idle text encoder eviction. Higher-resolution editing and more than two references remain untested; no peak physical-memory trace was captured for 9B editing.
-
-See [server setup and acceptance](imaging-server.md) and [upscaling](upscaling.md). Initial imaging research is complete; the subsequent [video trials](video.md) have been deferred on quality grounds. Imaging launcher integration remains pending; immediate priority is [speech coexistence](speech.md), then shared workload management.
+9B editing, dedicated upscaling, sd-server API and lifecycle, then launcher integration. Voice remains last priority. No imaging functionality has yet been added to the GTK launcher.

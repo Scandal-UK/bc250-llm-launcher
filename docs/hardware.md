@@ -29,7 +29,7 @@ These describe the local system, not recommended settings for another machine. N
 |---|---|
 | llama.cpp | 13005 / `0a069810e`, Vulkan RADV gfx1013 |
 | stable-diffusion.cpp | master-1158-b3319c0, Vulkan0 |
-| Hermes Agent | v0.23.6, local a6d60eda2aa6, Python 3.14.9 |
+| Hermes Agent | v1.0.6, custom provider `bc250`, default model `minicpm5` |
 | OpenCode | 1.19.6 |
 
 All benchmark clocks were deliberately low. Physical memory sustainability takes priority over final performance optimisation. See [memory and stability](memory.md) for watchdog and the validated 64K result.

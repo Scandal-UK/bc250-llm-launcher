@@ -13,11 +13,13 @@ cmake --build build --config Release -j 6
 
 Dependencies include Vulkan headers and ICD loader, shaderc and SPIR-V headers. Do not patch upstream or replace the working driver to reproduce these results.
 
-## Selected models
+## Selected language profiles
+
+Qwen4 remains the validated high-capability engineering/research profile. Hermes v1.0.6 now uses MiniCPM5 as its default model for the lighter agent workflow; the MiniCPM5 model details are recorded below. Do not conflate the Hermes default with the separate Qwen4 profile.
 
 | Role | Local path |
 |---|---|
-| Primary | `~/Models/Qwen4-35B-A3B/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf` |
+| Qwen4 engineering/research profile | `~/Models/Qwen4-35B-A3B/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf` |
 | Specialist | `~/Models/gpt-oss-20b-MXFP4.gguf` |
 | Optional chat | `~/Models/p-e-w_gpt-oss-20b-heretic-MXFP4_MOE.gguf` |
 
@@ -48,6 +50,14 @@ curl -s http://127.0.0.1:8080/v1/chat/completions \
 ```
 
 Use low reasoning for this model. The observed template error rejected medium and listed low, high and xhigh; disabling reasoning is a separate supported mode. Do not assume GPT-OSS settings transfer unchanged. See [Hermes configuration](hermes.md) and [memory watchdog](memory.md).
+
+## MiniCPM5 — current Hermes default
+
+- Model: MiniCPM5-15B-A2.5B, Q4_K_M (`Q4_K - Medium`).
+- Local file: `~/Models/MiniCPM5-15B-A2.5B/MiniCPM5-15B-A2.5B-Q4_K_M.gguf`.
+- Recorded llama.cpp build fingerprint: `b13368-7b923e60a`.
+- Hermes provider: `bc250`; model alias: `minicpm5`.
+- This profile passed the recorded Hermes tool smoke checks and a MiniCPM5-plus-speech concurrency experiment. The exact launch command and full profile arguments were not preserved in the evidence bundle; inspect the live server process/configuration before reproducing rather than inventing flags.
 
 ## Other language profiles
 

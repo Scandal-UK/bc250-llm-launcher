@@ -34,8 +34,8 @@ cat /sys/class/drm/card*/device/mem_info_gtt_used
 vmstat 1
 ```
 
-## Next safety gate
+## Speech coexistence update (17 December 2026)
 
-The final idle measurement (~801 MiB available) leaves only ~289 MiB above the watchdog floor. This is not enough to presume speech engines can coexist. Test one on-demand CPU speech process at a time while monitoring memory, repeat after recovery, and prefer sequential heavy-workload switching if it cannot be sustained. Details: [speech](speech.md), [roadmap](roadmap.md).
+The original Qwen4 idle measurement (~801 MiB available) still leaves only ~289 MiB above the watchdog floor. A later MiniCPM5-plus-speech experiment passed with around 2.20 GiB minimum available RAM during concurrent generation and peak PSI around 0.68%. This pass applies only to the tested MiniCPM5 profile and speech workload. It does not change the Qwen4 safety assessment and does not validate imaging concurrency. See [speech](speech.md) and [benchmarks](benchmarks.md). Keep the watchdog active for any new combination.
 
 Original measurements of earlier language models remain in [benchmarks](benchmarks.md); do not use those historical estimates for the new profiles.

@@ -1,25 +1,32 @@
 # Roadmap
 
-| Area | Status | Remaining work |
+## Current position — 18 December 2026
+
+| Area | Status | Next step |
 |---|---|---|
-| Language and coding | Primary and specialist models selected | Current profiles in resource manager and GTK |
-| Agentic web research | Six-case suite completed sustainably | Process lifecycle cleanup; verification as needed |
-| Image generation/editing | CLI and native Web UI verified | Resource manager integration |
-| Upscaling/restoration | Real-ESRGAN execution verified | Launcher integration; restoration quality not benchmarked |
-| Multimodal understanding | Separate Qwen4 16K vision profile verified | Integration and native video-input test if useful |
-| General chat | Optional GPT-OSS Heretic retained | No additional derivatives required unless a meaningful capability differs |
-| Speech | Piper/Whisper tested independently; Jenny approved | **Next: test coexistence with Qwen4** |
-| Document/repository retrieval | Planned | Embeddings and retrieval not validated |
-| Video generation | Deferred | Revisit only for a meaningful new candidate or user request |
+| Qwen4 language/research | 64K Q8 profile completed six Hermes research cases with responsive desktop; full-context/indefinite stability unproven | Preserve as a specialist profile; no routine rerun without a decision to inform |
+| MiniCPM5 agent | Hermes v1.0.6 custom provider `bc250`; default model smoke and doctor checks passed | Keep as current lighter Hermes default |
+| Speech | Piper and Whisper functional through Hermes; MiniCPM5 concurrency gate passed | Keep monitored; design voice UX only when requested |
+| Vision | Separate Qwen4 F16 projector synthetic checks passed | Test Hermes integration separately if needed |
+| Imaging | FLUX.2 Klein 4B/9B and native UI verified; 4B default | Integrate lifecycle after resource manager; do not assume concurrent safety |
+| Upscaling | Real-ESRGAN x4plus CLI verified to 8192² | Launcher integration only if useful |
+| Video generation | Evaluated; quality inadequate | Deferred; do not restart without a new candidate or explicit request |
+| GTK3 launcher | Historical Qwen3 profiles | Update to current profiles after process lifecycle is designed |
+| Workload manager | Not implemented | Next engineering phase |
 
 ## Ordered next work
 
-1. Run the [speech coexistence experiment](speech.md), with the validated Qwen4 64K text-only configuration, active watchdog and separate on-demand Jenny and Whisper tests. Record peak memory and recovery. Do not blindly start both engines.
-2. Implement the [resource manager](architecture.md) using TDD: exclusive heavyweight ownership, process groups and cleanup, readiness, switching, memory monitoring, preserved logs and session continuity. Workload routing is not implemented yet.
-3. Update the GTK3 launcher to expose the accepted profiles. Reuse native browser UIs; regression-test start/stop, browser, permissions and modelling of memory constraints. Add speech/vision/imaging only with proven lifecycle rules.
-4. Optimise clocks and thermals only after stable integration. Run targeted comparable benchmarks where a remaining decision needs evidence.
-5. Review model-file retention only with explicit approval. No deletion is authorised by this roadmap.
+1. **Define and implement workload orchestration.** Manage llama.cpp (port 8080), stable-diffusion.cpp (port 1234) and independent CPU speech processes. Use explicit profiles, process groups, readiness, cancellation, cleanup, memory monitoring and log retention. Keep heavy workloads exclusive unless measured coexistence evidence exists.
+2. **Preserve the validated speech composition.** Hermes TTS/STT tools are functional and MiniCPM5-plus-speech passed. Do not generalise this to Qwen4 or imaging.
+3. **Update the GTK3 launcher** only after the lifecycle contract is tested; the current GUI defaults are historical. Reuse native web UIs.
+4. **Add acceptance tests** for start, ready, request, cancellation, stop, switching, orphan cleanup and memory guard behaviour.
+5. **Optimise performance and thermals** only after integration is stable and only where measurements support a change.
+6. **Retain model files** until there is explicit approval to remove them.
+
+## Deferred work
+
+Video generation remains deferred on quality grounds. Do not repeat completed benchmark suites or restart model-selection research without a specific decision that new evidence could change. No upstream source patches, system tuning or model deletion are authorised by this roadmap.
 
 ## Integration gate
 
-A repeatable command; satisfactory output; responsive desktop; measured physical memory/pressure; graceful cleanup; tests for shared process logic. Full allocated model context does not establish full populated-context stability. No arbitrary speed target before measurement. Do not repeat completed suites without a decision the new result could change.
+A workload is accepted only with a reproducible command, acceptable output, measured physical-memory behaviour, responsive desktop, graceful cleanup, preserved evidence and regression tests for shared lifecycle code. A configured context length is not proof that the context was fully populated or stable indefinitely.

@@ -19,7 +19,7 @@ Selected weights occupy approximately 44.32 GiB of disk, excluding the vision pr
 | Vision | Matching Qwen4 F16 projector, 9/9 synthetic checks with Vulkan in a separate 16K profile |
 | Native video understanding | Advertised; not established by multi-image testing |
 | Native image/video generation | Separate engines, not text LLM capabilities; [imaging](imaging.md), [video](video.md) |
-| Speech | External CPU Piper and Whisper models validated separately; coexistence with Qwen4 pending |
+| Speech | Piper and Whisper integrated through Hermes; MiniCPM5 concurrency passed; Qwen4 coexistence untested |
 | Full populated 64K window and indefinite stability | Not established |
 
 See [benchmarks](benchmarks.md) for evidence and caveats and [Hermes](hermes.md) for configuration. Do not use capability labels as a substitute for specific test results.
@@ -65,10 +65,9 @@ Use fresh conversations, identical prompts, record sampling settings and seeds w
 | Capability | Klein 4B Q4_0 | Klein 9B Q4_0 |
 |---|---|---|
 | Text-to-image | Verified through 2048 square | Verified through 1536 square |
-| Single reference, 1024 | Verified CLI and UI | Verified CLI |
-| Two references, 1024 | Verified CLI and UI | Verified CLI |
+| Single reference, 1024 | Verified | Pending |
+| Two references, 1024 | Verified | Pending |
 | Text rendering / unrelated references | Pending | Pending |
-| Native Web UI generation / switching | Verified | Verified |
-| Standalone upscaling | Verified via separate ESRGAN CLI | Same |
+| Upscaling / server API | Pending | Pending |
 
 See [imaging findings](imaging.md) for timings, qualitative observations and the 9B 2048 failure.

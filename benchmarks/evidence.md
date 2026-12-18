@@ -22,6 +22,19 @@ The following artefacts were retained during research. File names refer to archi
 | Imaging | `flux2-klein-4b.json`, `flux2-klein-9b.json` and associated seeded image outputs and server logs |
 | Video | `ltx23-distilled-q2k-i2v-hires-1024x640-33f-seed42.log`, `ltx23-distilled-q2k-i2v-hires-768x512-65f-tile128-seed42.log`, `ltx23-distilled-q2k-i2v-hires-640x384-121f-tile128-seed42.log`, associated WEBM/memory logs; Wan, LingBot and Hunyuan trial logs |
 
+## Speech and MiniCPM5 concurrency (17 December 2026)
+
+| Evidence file | Contents |
+|---|---|
+| `evidence/speech-2026-12-17.json` | Piper and Whisper timing, RSS, available RAM, PSI and synthetic WER results |
+| `evidence/minicpm5-speech-baseline.json` | MiniCPM5 generation baseline without speech |
+| `evidence/minicpm5-speech-concurrent.json` | Matching generation measurement while speech ran |
+| `evidence/hermes-piper-smoke.jsonl` | Hermes Piper tool invocation and generated MP3 verification |
+| `evidence/HA-minicpm5.json` | Three Hermes agent acceptance checks on MiniCPM5 |
+| `evidence/WR-minicpm5.json` | Three selected MiniCPM5 web-research cases; manual evidence review remains required |
+
+Hermes STT integration was also tested successfully after changing the import to `speech.transcription.transcriber`; the recorded local transcription completed in 2.682 seconds.
+
 ## Existing benchmark runner snapshots
 
 The earlier private handover archive has these files under `scripts/`:
@@ -38,4 +51,4 @@ The original GTK launcher and desktop entry are also in the earlier handover bun
 
 ## Provenance and limitations
 
-The base documentation is the 30 November 2026 archive, which includes imaging server, upscaling and the two recipe files. This update redistributes the 16 December handover into the topical documentation. The latest web and memory results come from the two hashed records above; older timings and assessments are retained as reported. Raw web claims were not independently live-verified, and no new hardware benchmarks or code acceptance runs were performed during this refactor.
+The base documentation is the 30 November 2026 archive, updated with the 16 December documentation overlay and 17 December speech/Hermes evidence. The 17 December speech and MiniCPM5 concurrency results are included as raw JSON/JSONL files. Historical timings and subjective assessments are retained as reported. No new hardware benchmark was run during this documentation update; the new figures are taken from the archived raw results.
