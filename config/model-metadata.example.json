@@ -9,6 +9,16 @@
     "role": "Lighter assistant and Hermes workflow",
     "recommended": true
   },
+  "qwen35-heretic": {
+    "name": "Qwen3.5 9B Heretic",
+    "role": "Historical experimental chat preset",
+    "recommended": false
+  },
+  "nanbeige43": {
+    "name": "Nanbeige 4.3 3B",
+    "role": "Lightweight experimental preset",
+    "recommended": false
+  },
   "gpt-oss-20b": {
     "name": "GPT-OSS 20B",
     "role": "Specialist reverse engineering",
