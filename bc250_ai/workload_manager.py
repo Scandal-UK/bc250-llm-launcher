@@ -6,11 +6,10 @@ import json
 import time
 from typing import Callable
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from .model_config import ModelPreset
-from .service_manager import Service, ServiceError, ServiceManager
+from .service_manager import Service, ServiceManager
 
 
 class WorkloadError(RuntimeError):
@@ -21,6 +20,7 @@ class WorkloadError(RuntimeError):
 class RouterModel:
     model_id: str
     status: str
+    arguments: tuple[str, ...] = ()
 
 
 class RouterClient:
@@ -34,16 +34,34 @@ class RouterClient:
 
     def models(self) -> tuple[RouterModel, ...]:
         payload = self._get_json("/models")
-        return tuple(
-            RouterModel(item.get("id", ""), item.get("status", {}).get("value", "unknown"))
-            for item in payload.get("data", [])
-        )
+        models = []
+        for item in payload.get("data", []):
+            status = item.get("status", {})
+            arguments = status.get("args", []) if isinstance(status, dict) else []
+            if isinstance(arguments, str):
+                arguments = arguments.split()
+            models.append(RouterModel(
+                item.get("id", ""),
+                status.get("value", "unknown") if isinstance(status, dict) else str(status),
+                tuple(str(argument) for argument in arguments),
+            ))
+        return tuple(models)
 
     def load(self, model_id: str) -> None:
         self._post_json("/models/load", {"model": model_id})
 
     def unload(self, model_id: str) -> None:
         self._post_json("/models/unload?wait=1", {"model": model_id})
+
+    def worker_ready(self, model: RouterModel) -> bool:
+        port = _worker_port(model.arguments)
+        if port is None:
+            return False
+        try:
+            with urlopen("http://127.0.0.1:" + str(port) + "/health", timeout=0.5) as response:
+                return response.status == 200
+        except OSError:
+            return False
 
     def _get_json(self, path: str) -> dict:
         return self._send(Request(self.base_url + path))
@@ -110,20 +128,21 @@ class WorkloadManager:
 
     def prepare_imaging(self, timeout_seconds: float = 60) -> None:
         """Clear heavyweight language residency before an imaging workload."""
+        if Service.LLM_ROUTER not in self.services.running_services:
+            self.active_model = None
+            return
         self.unload_model(timeout_seconds)
         self._wait_until_no_loaded_models(timeout_seconds)
 
     def _stop_imaging_before_language(self) -> None:
         if Service.IMAGING in self.services.running_services:
-            self.services.stop(Service.IMAGING)
+            raise WorkloadError(
+                "Stop the imaging server after its current job has finished before loading a language model"
+            )
 
     def _require_router(self) -> None:
         if Service.LLM_ROUTER not in self.services.running_services:
             raise WorkloadError("LLM router is not running")
-
-    def _require_imaging(self) -> None:
-        if Service.IMAGING not in self.services.running_services:
-            raise WorkloadError("Imaging server is not running")
 
     def _wait_for_model(self, model_id: str, timeout_seconds: float) -> None:
         deadline = self._clock() + timeout_seconds
@@ -132,7 +151,7 @@ class WorkloadManager:
             for model in self.router.models():
                 if model.model_id == model_id:
                     last_status = model.status
-                    if model.status.lower() == "loaded":
+                    if model.status.lower() == "loaded" and self.router.worker_ready(model):
                         return
             self._sleep(0.5)
         raise WorkloadError(
@@ -163,3 +182,18 @@ class WorkloadManager:
                 return
             self._sleep(0.5)
         raise WorkloadError("Language model residency did not clear for imaging hand-off")
+
+
+def _worker_port(arguments: tuple[str, ...]) -> int | None:
+    for index, argument in enumerate(arguments):
+        if argument == "--port" and index + 1 < len(arguments):
+            try:
+                return int(arguments[index + 1])
+            except ValueError:
+                return None
+        if argument.startswith("--port="):
+            try:
+                return int(argument.partition("=")[2])
+            except ValueError:
+                return None
+    return None
