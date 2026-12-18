@@ -54,3 +54,17 @@ The watchdog lifecycle is now implemented in `bc250_ai.watchdog_manager.Watchdog
 - The original thresholds and pidfd TERM/KILL policy remain unchanged. The watchdog now handles target-exit races without an uncaught procfs error.
 
 The worker synchronisation method is deliberately explicit: a future GTK or workload-controller polling loop must call it while the router is running. That UI/controller polling integration, workload-level model exclusivity, and model readiness coordination remain outstanding. Unit tests cover process-name validation, direct-child discovery, duplicate and orphan cases, monitor replacement, shutdown, and service integration. These tests still need to be run on the BC-250 after this increment.
+
+
+## Integrated launcher status — 18 December 2026
+
+The `workload-supervisor` branch now includes a configuration-driven GTK3 launcher, preset parser, router workload manager and service recovery path.
+
+- Named presets are read from `~/bc250-models.ini`; the `[*]` global defaults are excluded from the model list. Model paths and context sizes come from the preset file. Optional JSON metadata controls only display names, roles and recommendation markers.
+- MiniCPM5 is the default UI selection when configured. This does not alter Hermes configuration. Every other named preset remains selectable.
+- The router model manager unloads existing model residency before switching. It requires both a router-reported loaded state and HTTP 200 from the worker's dynamically assigned `/health` port before declaring the model ready.
+- Imaging hand-off unloads all router-reported loaded/loading models before starting the imaging server. Loading a language model is refused while the imaging server is running; this avoids silently terminating an in-flight image-generation request.
+- The GTK polling loop synchronises the router worker watchdog and reaps failed service leaders, including surviving process-group children. Service and workload operations run outside the GTK event loop.
+- A GitHub Actions workflow runs the Python test suite on branch pushes and pull requests.
+
+The automated tests use mocked processes and HTTP responses; they do not launch Vulkan inference or validate memory behaviour. The hardware acceptance run is still required. In particular, imaging readiness currently means the TCP listener accepts connections; image model loading, queue draining and job completion are not yet integrated into the launcher. Hermes request cancellation and speech/vision workflows remain separate.
