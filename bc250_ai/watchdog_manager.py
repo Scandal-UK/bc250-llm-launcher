@@ -53,12 +53,14 @@ class WatchdogManager:
         """Track the router's sole direct llama-server child, if one exists."""
         workers = self._direct_children_with_comm(router_pid, "llama-server")
         if len(workers) > 1:
-            self.stop_llm_worker()
             raise WatchdogError(
                 f"Expected at most one llama-server child of router {router_pid}; "
                 f"found {len(workers)}"
             )
         if not workers:
+            current = self._records.get("llm-worker")
+            if current is not None and self._process_exists(current.target_pid):
+                return current.target_pid
             self.stop_llm_worker()
             return None
 
@@ -93,14 +95,20 @@ class WatchdogManager:
     def _ensure(self, key: str, pid: int, expected_comm: str) -> None:
         current = self._records.get(key)
         if current is not None:
+            target_still_alive = self._process_exists(current.target_pid)
             if current.target_pid == pid and current.process.poll() is None:
                 return
             if current.process.poll() is not None:
-                self._retire(key)
-                if self._process_exists(current.target_pid):
+                if target_still_alive:
                     raise WatchdogError(
                         f"Watchdog for {current.target_pid} exited while its target remains alive"
                     )
+                self._retire(key)
+            elif current.target_pid != pid and target_still_alive:
+                raise WatchdogError(
+                    f"Previous worker {current.target_pid} is still alive; "
+                    f"refusing to switch watchdog to {pid}"
+                )
             else:
                 self._stop(key)
 
