@@ -110,6 +110,7 @@ class WorkloadManager:
         self.active_model: str | None = None
 
     def load_model(self, preset: ModelPreset, timeout_seconds: float = 180) -> None:
+        self.services.reap_exited_services()
         self._require_router()
         self._stop_imaging_before_language()
         self.unload_model(timeout_seconds)
@@ -134,6 +135,7 @@ class WorkloadManager:
 
     def prepare_imaging(self, timeout_seconds: float = 60) -> None:
         """Clear heavyweight language residency before an imaging workload."""
+        self.services.reap_exited_services()
         if Service.LLM_ROUTER not in self.services.running_services:
             self.active_model = None
             return
