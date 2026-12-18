@@ -12,6 +12,8 @@ import time
 
 
 RAM_LIMIT_MIB = 512
+RAM_PRESSURE_PSI_LIMIT_PERCENT = 5.0
+RAM_PRESSURE_SWAP_GROWTH_MIB = 1024
 FULL_PSI_LIMIT_PERCENT = 10.0
 SWAP_GROWTH_LIMIT_MIB = 2048
 CONSECUTIVE_SAMPLES = 3
@@ -39,10 +41,18 @@ def sample(proc_root: Path = Path("/proc")) -> dict:
 
 
 def update_violations(current: dict, baseline_swap_mib: float, counts: dict) -> tuple[dict, list[str]]:
+    swap_growth_mib = current["swap_mib"] - baseline_swap_mib
+    low_ram_with_pressure = (
+        current["available_mib"] < RAM_LIMIT_MIB
+        and (
+            current["full_psi"] > RAM_PRESSURE_PSI_LIMIT_PERCENT
+            or swap_growth_mib > RAM_PRESSURE_SWAP_GROWTH_MIB
+        )
+    )
     conditions = {
-        "ram": current["available_mib"] < RAM_LIMIT_MIB,
+        "ram": low_ram_with_pressure,
         "psi": current["full_psi"] > FULL_PSI_LIMIT_PERCENT,
-        "swap": current["swap_mib"] - baseline_swap_mib > SWAP_GROWTH_LIMIT_MIB,
+        "swap": swap_growth_mib > SWAP_GROWTH_LIMIT_MIB,
     }
     updated = {
         name: counts[name] + 1 if breached else 0
