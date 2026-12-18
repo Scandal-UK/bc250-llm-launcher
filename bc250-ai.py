@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 import threading
 import webbrowser
 from pathlib import Path
+
+REPOSITORY = Path(__file__).resolve().parent
+INSTALL_ROOT = Path.home() / ".local/lib/bc250-ai"
+sys.path.insert(0, str(REPOSITORY if (REPOSITORY / "bc250_ai").is_dir() else INSTALL_ROOT))
 
 import gi
 gi.require_version("Gtk", "3.0")
