@@ -86,8 +86,23 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     proc = Path("/proc") / str(args.pid)
-    fd = os.pidfd_open(args.pid)
-    baseline_swap = sample()["swap_mib"]
+    try:
+        fd = os.pidfd_open(args.pid)
+    except ProcessLookupError:
+        return
+    try:
+        actual_comm = (proc / "comm").read_text().strip()
+    except OSError:
+        os.close(fd)
+        return
+    if actual_comm != args.expected_comm:
+        os.close(fd)
+        return
+    try:
+        baseline_swap = sample()["swap_mib"]
+    except (FileNotFoundError, KeyError, StopIteration):
+        os.close(fd)
+        return
     counts = {"ram": 0, "psi": 0, "swap": 0}
     print(
         f"Watching {args.expected_comm} PID {args.pid}; "
@@ -98,7 +113,10 @@ def main() -> None:
     try:
         with args.output.open("w", buffering=1) as log:
             while proc.exists():
-                current = sample()
+                try:
+                    current = sample()
+                except (FileNotFoundError, KeyError, StopIteration):
+                    break
                 counts, reasons = update_violations(current, baseline_swap, counts)
                 current["violations"] = counts.copy()
                 log.write(json.dumps(current) + "\n")
