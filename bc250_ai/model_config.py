@@ -55,14 +55,23 @@ def load_model_presets(
             raise ModelConfigError(f"Preset [{preset_id}] ctx-size must be positive")
 
         details = metadata.get(preset_id, {})
+        if not isinstance(details, dict):
+            raise ModelConfigError(f"Metadata for [{preset_id}] must be a JSON object")
+        name = details.get("name")
+        role = details.get("role", "Configured model")
+        recommended = details.get("recommended", False)
+        if name is not None and not isinstance(name, str):
+            raise ModelConfigError(f"Metadata name for [{preset_id}] must be text")
+        if not isinstance(role, str) or not isinstance(recommended, bool):
+            raise ModelConfigError(f"Metadata role/recommended values for [{preset_id}] are invalid")
         model_path = Path(model_value).expanduser()
         presets.append(ModelPreset(
             preset_id=preset_id,
             model_path=model_path,
             context_size=context_size,
-            display_name=details.get("name") or _display_name(model_path),
-            role=details.get("role", "Configured model"),
-            recommended=bool(details.get("recommended", False)),
+            display_name=name or _display_name(model_path),
+            role=role,
+            recommended=recommended,
         ))
 
     if not presets:
