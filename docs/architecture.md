@@ -20,7 +20,7 @@ Speech is executed on CPU through Hermes tools: Piper TTS and faster-whisper STT
 Build a small workload supervisor around the existing native executables, not a replacement inference engine. Separate engine profiles and command construction from lifecycle policy. Required responsibilities:
 
 1. Exclusive ownership for heavyweight language/vision/imaging workloads unless a specific coexistence combination has passed an acceptance test.
-2. Explicit process groups, graceful stop, bounded termination and orphan-process detection. Hermes requests must be cancelled/drained before a server restart; a closed terminal did not guarantee outstanding agent requests stopped.
+2. Explicit process groups, graceful stop, bounded termination and orphan-process detection. Hermes requests must be cancelled/drained before a router restart; in-place model switching keeps the router endpoint alive, but active-request behaviour during a switch still needs an explicit acceptance test.
 3. Readiness checks for each local API, health/status reporting and deterministic start/stop/switch behaviour. For llama.cpp router-managed models, `/v1/models` reporting `loaded` is not sufficient: extract the child server's dynamic `--port`, poll its `/health` endpoint until HTTP 200, then make the routed request. Handle `model is already running` from `/models/load` as an existing state. Use bounded retries for the first routed request after startup.
 4. Memory/PSI/swap monitoring with the existing watchdog safeguards; do not silently lower thresholds.
 5. Workload routing: text to llama.cpp, imaging to stable-diffusion.cpp, speech to CPU tools. Keep the independent engines independent.
@@ -30,7 +30,7 @@ Implement lifecycle logic with small functions and TDD. Do not over-generalise b
 
 ## Not yet implemented or validated
 
-The resource manager, unified GTK integration, automatic routing, session continuity across model switches, microphone capture, voice interruption, Qwen4-plus-speech coexistence and language-plus-imaging coexistence remain outstanding. The current MiniCPM5 concurrency result must not be used to waive those gates.
+The resource manager, unified GTK integration, automatic routing, active-request safety during model switches, microphone capture, voice interruption, Qwen4-plus-speech coexistence and language-plus-imaging coexistence remain outstanding. The current MiniCPM5 concurrency result must not be used to waive those gates.
 
 
 ## Implementation increment — `workload-supervisor`
@@ -62,7 +62,7 @@ The `workload-supervisor` branch now includes a configuration-driven GTK3 launch
 
 - Named presets are read from `~/bc250-models.ini`; the `[*]` global defaults are excluded from the model list. Model paths and context sizes come from the preset file. Optional JSON metadata controls only display names, roles and recommendation markers.
 - MiniCPM5 is the default UI selection when configured. This does not alter Hermes configuration. Every other named preset remains selectable.
-- The router model manager unloads existing model residency before switching. It requires both a router-reported loaded state and HTTP 200 from the worker's dynamically assigned `/health` port before declaring the model ready.
+- The router model manager unloads existing model residency before switching. Changing the GTK preset while the router is running initiates this in-place switch; the selector is disabled until the replacement worker is healthy. It requires both a router-reported loaded state and HTTP 200 from the worker's dynamically assigned `/health` port before declaring the model ready.
 - Imaging hand-off unloads all router-reported loaded/loading models before starting the imaging server. Loading a language model is refused while the imaging server is running; this avoids silently terminating an in-flight image-generation request.
 - The GTK polling loop synchronises the router worker watchdog and reaps failed service leaders, including surviving process-group children. Service and workload operations run outside the GTK event loop.
 - A GitHub Actions workflow runs the Python test suite on branch pushes and pull requests.
