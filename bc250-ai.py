@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import subprocess
 import threading
-import time
-import urllib.request
 import webbrowser
 from pathlib import Path
 
@@ -15,7 +13,7 @@ from gi.repository import Gtk, GLib
 
 from bc250_ai.model_config import ModelConfigError, load_model_presets
 from bc250_ai.service_manager import Service, ServiceError, ServiceManager
-from bc250_ai.workload_manager import RouterClient, WorkloadError, WorkloadManager
+from bc250_ai.workload_manager import RouterClient, WorkloadManager
 
 HOME = Path.home()
 STATE = HOME / ".local/state/bc250-ai"
@@ -37,8 +35,6 @@ class Launcher(Gtk.Window):
         self.presets = load_model_presets(PRESETS, METADATA)
         self.busy = False
         self.operation_error = None
-        self.operation_result = None
-        self.closing = False
         self.connect("delete-event", self.close_requested)
         self.connect("destroy", Gtk.main_quit)
 
@@ -114,7 +110,6 @@ class Launcher(Gtk.Window):
             return
         self.busy = True
         self.operation_error = None
-        self.operation_result = None
         self.status.set_text(description)
         self.update_controls()
 
@@ -123,8 +118,6 @@ class Launcher(Gtk.Window):
                 operation()
             except Exception as error:
                 self.operation_error = str(error)
-            else:
-                self.operation_result = True
             finally:
                 GLib.idle_add(self.operation_finished)
 
@@ -181,6 +174,11 @@ class Launcher(Gtk.Window):
             raise ServiceError(f"{service.value} did not listen on port {profile.port}")
 
     def poll(self):
+        if not self.busy:
+            try:
+                self.services.reap_exited_services()
+            except ServiceError as error:
+                self.status.set_text(f\"Service recovery error: {error}\")
         if not self.busy and Service.LLM_ROUTER in self.services.running_services:
             try:
                 self.services.sync_llm_worker()
@@ -225,12 +223,10 @@ class Launcher(Gtk.Window):
         if self.busy:
             self.status.set_text("Wait for the current operation before closing.")
             return True
-        self.closing = True
         try:
             self.services.shutdown()
         except ServiceError as error:
             self.status.set_text(f"Shutdown error: {error}")
-            self.closing = False
             return True
         return False
 
