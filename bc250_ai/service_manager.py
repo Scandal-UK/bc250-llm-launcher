@@ -44,10 +44,14 @@ class RunningService:
 
 def default_profiles(home: Path | None = None) -> dict[Service, ServiceProfile]:
     home = home or Path.home()
+    llama_server = home / "Projects/llama.cpp/build/bin/llama-server"
+    legacy_llama_server = home / "Projects/llama.cpp-v1.2.0/build/bin/llama-server"
+    if not llama_server.is_file() and legacy_llama_server.is_file():
+        llama_server = legacy_llama_server
     return {
         Service.LLM_ROUTER: ServiceProfile(
             Service.LLM_ROUTER,
-            home / "Projects/llama.cpp-v1.2.0/build/bin/llama-server",
+            llama_server,
             8080,
             "llama-router.log",
         ),
