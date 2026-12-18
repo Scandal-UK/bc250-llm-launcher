@@ -178,7 +178,7 @@ class Launcher(Gtk.Window):
             try:
                 self.services.reap_exited_services()
             except ServiceError as error:
-                self.status.set_text(f\"Service recovery error: {error}\")
+                self.status.set_text("Service recovery error: " + str(error))
         if not self.busy and Service.LLM_ROUTER in self.services.running_services:
             try:
                 self.services.sync_llm_worker()
