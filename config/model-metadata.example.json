@@ -1,0 +1,22 @@
+{
+  "qwen4": {
+    "name": "Qwen4 35B-A3B",
+    "role": "Primary engineering, coding and research",
+    "recommended": true
+  },
+  "minicpm5": {
+    "name": "MiniCPM5 15B-A2.5B",
+    "role": "Lighter assistant and Hermes workflow",
+    "recommended": true
+  },
+  "gpt-oss-20b": {
+    "name": "GPT-OSS 20B",
+    "role": "Specialist reverse engineering",
+    "recommended": true
+  },
+  "gpt-oss-20b-heretic": {
+    "name": "GPT-OSS 20B Heretic",
+    "role": "Alternative general chat",
+    "recommended": false
+  }
+}
