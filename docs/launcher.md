@@ -90,13 +90,13 @@ To change models, stop the current server before selecting another. Closing a br
 
 ### API access
 
-| Setting        | Value                                |
-|----------------|--------------------------------------|
-| Browser        | `http://127.0.0.1:8080`              |
-| API base URL   | `http://127.0.0.1:8080/v1`           |
-| Authentication | Bearer API key (Copy API key button) |
+| Setting | Current value |
+|---|---|
+| Browser | `http://127.0.0.1:8080` |
+| API base URL | `http://127.0.0.1:8080/v1` |
+| Binding | Loopback only |
 
-Use an OpenAI-compatible client and obtain the current model identifier from `/v1/models` if required. The server binds to loopback only. Browser authentication and specific IDE extensions still require acceptance testing. Do not expose this endpoint to the network without reviewing its security configuration.
+The current router command does not configure an API key. Keep the endpoint bound to loopback; do not expose it to the network without adding and testing an authentication policy.
 
 ### Paths and configuration
 
