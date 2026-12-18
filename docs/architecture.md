@@ -4,7 +4,7 @@
 
 The BC-250 uses native Vulkan inference engines with local APIs. `llama.cpp` serves language models on loopback port 8080; `stable-diffusion.cpp` provides the native imaging server/UI on loopback port 1234. Hermes Agent v1.0.6 connects to the language API through custom provider `bc250`; MiniCPM5 is the current Hermes default. Qwen4 remains a separately validated, higher-capability 64K engineering/research profile. The original Python/GTK3 launcher still reflects its earlier Qwen3-era implementation and is not yet the orchestration layer for the current workloads.
 
-Speech is executed on CPU through Hermes tools: Piper TTS and faster-whisper STT. A measured MiniCPM5-plus-speech concurrency test passed. The same result does not establish Qwen4-plus-speech or imaging-plus-language coexistence. The BC-250 has a shared physical memory pool; CPU execution is not free of GPU-memory pressure.
+Speech is executed on CPU through Hermes tools: Piper TTS and faster-whisper STT. A measured MiniCPM5-plus-speech concurrency test passed. The same result does not establish Qwen4-plus-speech or imaging-plus-language coexistence. The BC-250 has a shared physical memory pool; CPU execution is not free of GPU-memory pressure. An 18 December sequential lifecycle test verified FLUX.2 Klein 4B generation, 60-second imaging residency expiry, subsequent MiniCPM5 load/inference, and final unload. It did not test simultaneous imaging and language inference; see [imaging lifecycle results](imaging.md).
 
 ## Accepted decisions
 
@@ -21,7 +21,7 @@ Build a small workload supervisor around the existing native executables, not a 
 
 1. Exclusive ownership for heavyweight language/vision/imaging workloads unless a specific coexistence combination has passed an acceptance test.
 2. Explicit process groups, graceful stop, bounded termination and orphan-process detection. Hermes requests must be cancelled/drained before a server restart; a closed terminal did not guarantee outstanding agent requests stopped.
-3. Readiness checks for each local API, health/status reporting and deterministic start/stop/switch behaviour.
+3. Readiness checks for each local API, health/status reporting and deterministic start/stop/switch behaviour. For llama.cpp router-managed models, `/v1/models` reporting `loaded` is not sufficient: extract the child server's dynamic `--port`, poll its `/health` endpoint until HTTP 200, then make the routed request. Handle `model is already running` from `/models/load` as an existing state. Use bounded retries for the first routed request after startup.
 4. Memory/PSI/swap monitoring with the existing watchdog safeguards; do not silently lower thresholds.
 5. Workload routing: text to llama.cpp, imaging to stable-diffusion.cpp, speech to CPU tools. Keep the independent engines independent.
 6. Preserve logs and benchmark evidence, with unique output paths per run.

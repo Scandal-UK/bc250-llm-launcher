@@ -12,7 +12,7 @@ A native Vulkan local AI workstation project for the AMD BC-250, developed on Ca
 | Agent runtime | Hermes Agent v1.0.6, custom provider `bc250`, local endpoint on port 8080; doctor checks and a model smoke test passed. |
 | Speech | Piper TTS and faster-whisper CPU INT8 STT both work through Hermes. Standalone and MiniCPM5-concurrent tests passed; see [speech results](docs/speech.md). |
 | Vision | Separate Qwen4 F16 projector profile passed synthetic image checks; Hermes integration is not yet validated. |
-| Image generation/editing | Native stable-diffusion.cpp Vulkan; FLUX.2 Klein 4B is the default, 9B is an alternative. |
+| Image generation/editing | Native stable-diffusion.cpp Vulkan; FLUX.2 Klein 4B is the default, 9B is an alternative. Sequential FLUX residency expiry and MiniCPM5 hand-off verified; simultaneous imaging-plus-language inference remains untested. |
 | Upscaling | Real-ESRGAN x4plus CLI verified through 8192×8192. |
 | Video generation | Evaluated and deferred because output quality was not useful. |
 | GTK3 launcher | Original launcher remains a historical implementation with old model defaults; integration with current profiles is pending. |
@@ -23,7 +23,7 @@ A native Vulkan local AI workstation project for the AMD BC-250, developed on Ca
 - `stable-diffusion.cpp` native server/UI: `127.0.0.1:1234`.
 - Speech runs independently on CPU through Hermes' Piper and faster-whisper integrations.
 - The BC-250 has shared physical memory: CPU speech and GPU inference still compete for the same RAM. The MiniCPM5 concurrency test passed with measured overhead; do not extrapolate that result to Qwen4 or heavy image generation.
-- Keep endpoints loopback-only and retain memory safeguards. Heavy imaging is not yet validated concurrently with language inference.
+- Keep endpoints loopback-only and retain memory safeguards. Sequential FLUX-to-MiniCPM5 resource hand-off is verified; heavy imaging has not been validated concurrently with language inference.
 
 ## Development constraints
 

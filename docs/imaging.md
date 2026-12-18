@@ -100,6 +100,52 @@ watch -n 1 'free -h; cat /proc/pressure/memory; cat /sys/class/drm/card*/device/
 
 Record engine revision, exact filenames, seed, elapsed time, sampling time, compute buffers, memory pressure and visual observations. Stop if desktop becomes unresponsive or sustained swapping occurs.
 
-## Next steps
+## Imaging-server residency and LLM hand-off (18 December 2026)
 
-9B editing, dedicated upscaling, sd-server API and lifecycle, then launcher integration. Voice remains last priority. No imaging functionality has yet been added to the GTK launcher.
+A native `sd-server` lifecycle test verified that FLUX.2 Klein 4B can be selected per generation request, generate successfully, and release its model residency after the configured 60-second TTL. The test used the clean-start five-terminal arrangement, with the imaging server on `127.0.0.1:1234` and the llama.cpp router on `127.0.0.1:8080`. The server was configured with `--weight-residency-ttl 60 --weight-staging-ttl 60 --max-pending-jobs 1`; no model was preloaded at startup.
+
+The test submitted `flux2-klein-4b` through the native `/sdcpp/v1/img_gen` endpoint with a 1024×1024 output, seed 42, four Euler steps, CFG 1.0 and tiled VAE decoding (512×512 tiles, 0.5 overlap). The job returned HTTP 202 and completed successfully. The first generation had already completed before the measured clean baseline below; the second generation was the cross-workload test.
+
+### Measured cross-workload lifecycle
+
+| Snapshot | RAM used | RAM available | Swap used | GTT used |
+|---|---:|---:|---:|---:|
+| Before second FLUX generation | 3.3 GiB | 11 GiB | 2.9 MiB | 212,033,536 bytes |
+| FLUX generation completed | 7.5 GiB | 7.3 GiB | 2.9 MiB | 4,602,937,344 bytes |
+| 90 seconds after completion | 3.4 GiB | 11 GiB | 2.9 MiB | 226,713,600 bytes |
+| After MiniCPM5 unload | 3.3 GiB | 11 GiB | 19 MiB | 245,194,752 bytes |
+
+After the 90-second wait (60-second residency TTL plus margin), GTT usage fell by approximately 4.38 GB from the post-generation snapshot and returned to within 15 MB of the pre-generation value. RAM use also returned close to baseline. PSI remained at zero in the recorded snapshots. The final MiniCPM5 unload returned GTT to approximately 33 MB above the initial baseline; swap increased by only about 16 MiB over the run. These are point-in-time observations, not a continuous memory trace.
+
+### LLM hand-off and readiness findings
+
+MiniCPM5 was explicitly loaded through the router's `/models/load`, completed a chat request (`LLM_OK`), and unloaded successfully through `/models/unload?wait=1`. It was then loaded again after FLUX residency had expired; the router completion initially returned HTTP 503, but the child server health endpoint returned HTTP 200 and an immediate retry through the router completed successfully. The final unload returned `{"success":true}`.
+
+The test exposed two important API behaviours:
+
+- `/models/load` is asynchronous. The router's `/v1/models` entry can report `status.value = "loaded"` and expose a child `--port` before the child is ready to accept requests. Do not use the router's model-list status alone as the readiness gate.
+- A second `/models/load` for an already-running model returns HTTP 400 with `model is already running`. Treat this as an already-running state, not as a reason to start another child or fail the entire lifecycle sequence.
+
+For a reliable readiness gate, obtain the dynamic child port from the matching model entry in `/v1/models` (the port is the value following `--port` in `status.args`), poll `http://127.0.0.1:<port>/health` until it returns HTTP 200, then submit the chat completion through the router. The first startup attempt logged `Could not establish connection` while the child was still initialising; after the child reached `model loaded` and `listening`, its health check and routed completion succeeded. The later transient 503, despite a healthy child, shows that the router request should also be retried with a bounded policy rather than assuming a single successful health probe guarantees the first proxied request will succeed. The precise cause of that 503 was not isolated.
+
+The successful FLUX-after-MiniCPM5-unload and MiniCPM5-after-FLUX-TTL sequence demonstrates sequential resource hand-off on this configuration. It does **not** demonstrate simultaneous language-plus-imaging coexistence, indefinite stability, or a general resource supervisor. No third-party source, system configuration or server startup command was changed.
+
+### Monitoring
+
+Use the shared-memory measurements appropriate to the BC-250; it has one unified physical memory pool, not separate additive system RAM and discrete VRAM pools:
+
+```fish
+free -h
+cat /proc/pressure/memory
+cat /sys/class/drm/card*/device/mem_info_gtt_used
+```
+
+The existing monitor remains suitable:
+
+```fish
+watch -n 1 'free -h; cat /proc/pressure/memory; cat /sys/class/drm/card*/device/mem_info_gtt_used'
+```
+
+### Next steps
+
+9B editing and dedicated upscaling remain separate research items. The sd-server API and sequential residency hand-off are now verified for the tested FLUX 4B / MiniCPM5 path. Add lifecycle orchestration and acceptance tests to the launcher before claiming automated workload management. No imaging functionality has yet been added to the GTK launcher. Voice remains last priority.
