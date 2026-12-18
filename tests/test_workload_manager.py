@@ -1,0 +1,83 @@
+from unittest.mock import Mock
+
+import pytest
+
+from bc250_ai.model_config import ModelPreset
+from bc250_ai.service_manager import Service
+from bc250_ai.workload_manager import RouterClient, RouterModel, WorkloadError, WorkloadManager
+
+
+class FakeRouter:
+    def __init__(self, statuses):
+        self.statuses = statuses
+        self.loads = []
+        self.unloads = []
+
+    def load(self, model_id):
+        self.loads.append(model_id)
+
+    def unload(self, model_id):
+        self.unloads.append(model_id)
+        self.statuses[model_id] = "unloaded"
+
+    def models(self):
+        return tuple(RouterModel(key, value) for key, value in self.statuses.items())
+
+
+def manager(statuses=None):
+    services = Mock()
+    services.running_services = frozenset({Service.LLM_ROUTER, Service.IMAGING})
+    router = FakeRouter(statuses or {})
+    workload = WorkloadManager(services, router, sleeper=lambda _: None, clock=Mock(side_effect=[0, 0, 0, 0, 0, 0, 0, 0]))
+    return workload, services, router
+
+
+def test_loads_selected_preset_and_waits_for_loaded_state():
+    workload, services, router = manager({"minicpm5": "loaded"})
+
+    workload.load_model(ModelPreset("minicpm5", __import__("pathlib").Path("/models/m.gguf"), 65536, "MiniCPM5"))
+
+    assert router.loads == ["minicpm5"]
+    services.stop.assert_called_once_with(Service.IMAGING)
+    assert workload.active_model == "minicpm5"
+
+
+def test_imaging_handoff_unloads_loaded_language_model():
+    workload, services, router = manager({"qwen4": "loaded"})
+
+    workload.active_model = "qwen4"
+    workload.prepare_imaging()
+
+    assert router.unloads == ["qwen4"]
+    assert workload.active_model is None
+
+
+def test_load_refuses_when_router_is_not_running():
+    workload, services, _ = manager()
+    services.running_services = frozenset()
+
+    with pytest.raises(WorkloadError, match="router is not running"):
+        workload.load_model(ModelPreset("x", __import__("pathlib").Path("/x"), 1024, "X"))
+
+
+def test_imaging_requires_running_server():
+    workload, services, _ = manager()
+    services.running_services = frozenset({Service.LLM_ROUTER})
+
+    with pytest.raises(WorkloadError, match="Imaging server is not running"):
+        workload.prepare_imaging()
+
+
+def test_router_client_load_and_unload_paths():
+    responses = []
+    def request(req, timeout):
+        responses.append((req.full_url, req.method, req.data))
+        return Mock(__enter__=lambda self: __import__("io").BytesIO(b'{"data":[]}'),
+                    __exit__=lambda *args: None)
+
+    client = RouterClient(request=request)
+    client.load("qwen4")
+    client.unload("qwen4")
+
+    assert responses[0][0].endswith("/models/load")
+    assert responses[1][0].endswith("/models/unload?wait=1")
