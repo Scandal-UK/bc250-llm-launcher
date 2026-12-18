@@ -62,7 +62,8 @@ Keep the original filenames. Models are external dependencies and should not be 
 From the root of the existing launcher repository (the two launcher files must already be present):
 
 ``` sh
-mkdir -p ~/.local/bin ~/.local/share/applications
+mkdir -p ~/.local/bin ~/.local/lib/bc250-ai ~/.local/share/applications
+cp -a bc250_ai scripts ~/.local/lib/bc250-ai/
 install -m 755 bc250-ai.py ~/.local/bin/bc250-ai.py
 install -m 644 bc250-ai.desktop ~/.local/share/applications/bc250-ai.desktop
 ```
