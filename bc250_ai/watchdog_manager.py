@@ -187,13 +187,15 @@ class WatchdogManager:
             )
 
     def _direct_children_with_comm(self, parent_pid: int, expected_comm: str) -> list[int]:
-        children_path = (
-            self.proc_root / str(parent_pid) / "task" / str(parent_pid) / "children"
-        )
-        try:
-            child_pids = [int(value) for value in children_path.read_text().split()]
-        except (OSError, ValueError):
-            return []
+        task_dir = self.proc_root / str(parent_pid) / "task"
+        child_pids = set()
+        for children_path in task_dir.glob("*/children"):
+            try:
+                child_pids.update(
+                    int(value) for value in children_path.read_text().split()
+                )
+            except (OSError, ValueError):
+                continue
 
         matching = []
         for child_pid in child_pids:
