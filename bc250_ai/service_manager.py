@@ -124,6 +124,7 @@ class ServiceManager:
         self._clock = clock
         self._sleep = sleeper
         self._running: dict[Service, RunningService] = {}
+        self._exit_events: dict[Service, dict] = {}
 
     @property
     def running_services(self) -> frozenset[Service]:
@@ -131,6 +132,10 @@ class ServiceManager:
             service for service, running in self._running.items()
             if running.process.poll() is None
         )
+
+    def take_exit_event(self, service: Service) -> dict | None:
+        """Consume the most recent watchdog termination event for a service."""
+        return self._exit_events.pop(service, None)
 
     def start(self, service: Service) -> None:
         current = self._running.get(service)
@@ -173,12 +178,18 @@ class ServiceManager:
                 raise ServiceError(f"Could not start imaging memory watchdog: {error}") from error
 
     def reap_exited_services(self) -> None:
-        """Clean up watchdogs and surviving children after a service leader exits."""
+        """Clean up exited services while preserving any watchdog termination cause."""
         errors = []
         for service, running in tuple(self._running.items()):
             if running.process.poll() is not None:
+                watchdog_key = (
+                    "imaging" if service is Service.IMAGING else "llm-worker"
+                )
+                event = self.watchdogs.termination_event(watchdog_key)
                 try:
                     self.stop(service)
+                    if event is not None:
+                        self._exit_events[service] = event
                 except ServiceError as error:
                     errors.append(str(error))
         if errors:

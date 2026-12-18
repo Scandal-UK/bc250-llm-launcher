@@ -180,12 +180,32 @@ class Launcher(Gtk.Window):
     def _wait_for_listener(self, service):
         profile = self.services.profiles[service]
         if not self.services.wait_until_listening(service, 180):
+            self.services.reap_exited_services()
+            event = self.services.take_exit_event(service)
+            if event is not None:
+                raise ServiceError(self._watchdog_message(service, event))
             raise ServiceError(f"{service.value} did not listen on port {profile.port}")
+
+    @staticmethod
+    def _watchdog_message(service, event):
+        reasons = ", ".join(event.get("reasons", [])) or "unknown pressure"
+        sample = event.get("sample", {})
+        available = sample.get("available_mib")
+        if available is not None:
+            return (
+                f"{service.value} stopped by memory watchdog ({reasons}); "
+                f"{available:.0f} MiB RAM available. See Watchdog logs."
+            )
+        return f"{service.value} stopped by memory watchdog ({reasons}). See Watchdog logs."
 
     def poll(self):
         if not self.busy:
             try:
                 self.services.reap_exited_services()
+                for service in (Service.IMAGING, Service.LLM_ROUTER):
+                    event = self.services.take_exit_event(service)
+                    if event is not None:
+                        self.status.set_text(self._watchdog_message(service, event))
             except ServiceError as error:
                 self.status.set_text("Service recovery error: " + str(error))
         if not self.busy and Service.LLM_ROUTER in self.services.running_services:

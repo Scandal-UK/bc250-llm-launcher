@@ -6,6 +6,7 @@ is the process that must be watched. Imaging has a stable server PID.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import signal
@@ -73,6 +74,24 @@ class WatchdogManager:
 
     def stop_llm_worker(self) -> None:
         self._stop("llm-worker")
+
+    def termination_event(self, key: str) -> dict | None:
+        """Return the watchdog's structured termination record, if present."""
+        record = self._records.get(key)
+        if record is None:
+            return None
+        try:
+            lines = record.output_path.read_text().splitlines()
+        except OSError:
+            return None
+        for line in reversed(lines):
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if event.get("event") == "terminate":
+                return event
+        return None
 
     def shutdown(self) -> None:
         errors = []

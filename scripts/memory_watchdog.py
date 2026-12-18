@@ -131,6 +131,7 @@ def main() -> None:
                         "event": "terminate",
                         "reasons": reasons,
                         "time": time.time(),
+                        "sample": current,
                     }) + "\n")
                     print("Stopping server: " + ", ".join(reasons), flush=True)
                     try:
