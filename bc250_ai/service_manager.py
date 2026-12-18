@@ -286,11 +286,26 @@ class ServiceManager:
             pass
 
     @staticmethod
-    def _group_exists(process_group: int) -> bool:
-        try:
-            os.killpg(process_group, 0)
-            return True
-        except ProcessLookupError:
-            return False
-        except PermissionError:
-            return True
+    def _group_exists(
+        process_group: int, proc_root: Path = Path("/proc")
+    ) -> bool:
+        for process_dir in proc_root.iterdir():
+            if not process_dir.name.isdigit():
+                continue
+            try:
+                stat = (process_dir / "stat").read_text()
+            except OSError:
+                continue
+            closing_parenthesis = stat.rfind(")")
+            if closing_parenthesis < 0:
+                continue
+            fields = stat[closing_parenthesis + 1:].split()
+            if len(fields) < 3 or fields[0] in {"Z", "X"}:
+                continue
+            try:
+                process_group_id = int(fields[2])
+            except ValueError:
+                continue
+            if process_group_id == process_group:
+                return True
+        return False
