@@ -25,7 +25,6 @@ STATE = HOME / ".local/state/bc250-ai"
 CONFIG = HOME / ".config/bc250-ai"
 PRESETS = HOME / "bc250-models.ini"
 METADATA = CONFIG / "models.json"
-ROUTER_URL = "http://127.0.0.1:8080"
 IMAGING_URL = "http://127.0.0.1:1234"
 
 
@@ -80,7 +79,7 @@ class Launcher(Gtk.Window):
         layout.pack_start(workload_buttons, False, False, 0)
         self.load = self.button(workload_buttons, "Load selected model", self.load_model)
         self.unload = self.button(workload_buttons, "Unload model", self.unload_model)
-        self.chat = self.button(workload_buttons, "Open chat", lambda *_: webbrowser.open(ROUTER_URL))
+        self.chat = self.button(workload_buttons, "Open chat", self.open_chat)
         self.imaging = self.button(workload_buttons, "Open imaging UI", lambda *_: webbrowser.open(IMAGING_URL))
 
         utility_buttons = Gtk.Box(spacing=6)
@@ -109,6 +108,12 @@ class Launcher(Gtk.Window):
             f"{preset.role} · {preset.context_size:,}-token preset context"
         )
         self.update_controls()
+
+    def open_chat(self, *_):
+        self.run_operation(
+            "Opening Hermes Webapp…",
+            lambda: subprocess.run(["hermes", "webapp"], check=True),
+        )
 
     def run_operation(self, description, operation):
         if self.busy:
@@ -231,7 +236,7 @@ class Launcher(Gtk.Window):
         self.image_stop.set_sensitive(idle and imaging_running)
         self.load.set_sensitive(idle and router_running)
         self.unload.set_sensitive(idle and router_running)
-        self.chat.set_sensitive(idle and router_running)
+        self.chat.set_sensitive(idle)
         self.imaging.set_sensitive(idle and imaging_running)
 
     def open_latest_log(self, prefix):
