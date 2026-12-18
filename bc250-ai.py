@@ -1,217 +1,254 @@
 #!/usr/bin/env python3
-import json
-import os
-import secrets
+"""GTK3 front end for the BC-250 service and workload managers."""
+from __future__ import annotations
+
 import subprocess
+import threading
 import time
 import urllib.request
 import webbrowser
 from pathlib import Path
+
 import gi
-gi.require_version('Gtk', '3.0')
+gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib
 
-HOME = Path.home()
-SERVER = HOME / 'Projects/llama.cpp/build/bin/llama-server'
-URL = 'http://127.0.0.1:8080'
-STATE = HOME / '.local/state/bc250-ai'
-CONFIG = HOME / '.config/bc250-ai'
-MODELS = [
-    ('Qwen3-Coder-30B', 'Qwen3-Coder-30B-A3B-Instruct-UD-IQ2_M.gguf', (8,16),16,10328,51.375,0),
-    ('Qwen3.6-35B', 'Qwen3.6-35B-A3B-UD-IQ2_M.gguf', (8,16,32,64),32,10977,10.625,65),
-    ('Qwen3.5-9B', 'Qwen3.5-9B-Q4_K_M.gguf', (8,16,32,64,128),32,5406,17,52),
-]
+from bc250_ai.model_config import ModelConfigError, load_model_presets
+from bc250_ai.service_manager import Service, ServiceError, ServiceManager
+from bc250_ai.workload_manager import RouterClient, WorkloadError, WorkloadManager
 
-def api_key():
-    CONFIG.mkdir(parents=True, exist_ok=True, mode=0o700)
-    path = CONFIG / 'api-key'
-    if not path.exists():
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, 'w') as f:
-            f.write(secrets.token_urlsafe(32))
-    path.chmod(0o600)
-    return path.read_text().strip()
+HOME = Path.home()
+STATE = HOME / ".local/state/bc250-ai"
+CONFIG = HOME / ".config/bc250-ai"
+PRESETS = HOME / "bc250-models.ini"
+METADATA = CONFIG / "models.json"
+ROUTER_URL = "http://127.0.0.1:8080"
+IMAGING_URL = "http://127.0.0.1:1234"
+
 
 class Launcher(Gtk.Window):
     def __init__(self):
-        super().__init__(title='BC-250 Local AI')
-        self.set_default_size(490, 350)
+        super().__init__(title="BC-250 Local AI")
+        self.set_default_size(560, 470)
         self.set_border_width(18)
-        self.process = None
-        self.phase = 'stopped'
+        self.services = ServiceManager(state_dir=STATE)
+        self.router = RouterClient()
+        self.workloads = WorkloadManager(self.services, self.router)
+        self.presets = load_model_presets(PRESETS, METADATA)
+        self.busy = False
+        self.operation_error = None
+        self.operation_result = None
         self.closing = False
-        self.key = api_key()
-        self.connect('delete-event', self.close_requested)
-        self.connect('destroy', Gtk.main_quit)
-        layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.connect("delete-event", self.close_requested)
+        self.connect("destroy", Gtk.main_quit)
+
+        layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.add(layout)
-        layout.pack_start(Gtk.Label(label='Native llama.cpp · Vulkan · BC-250'), False, False, 0)
+        layout.pack_start(Gtk.Label(
+            label="Native Vulkan services · BC-250", xalign=0
+        ), False, False, 0)
+
         self.model = Gtk.ComboBoxText()
-        for model in MODELS:
-            self.model.append_text(model[0])
-        self.context = Gtk.ComboBoxText()
-        self.thinking = Gtk.CheckButton(label='Enable thinking')
-        self.browser = Gtk.CheckButton(label='Open browser when ready')
-        self.browser.set_active(True)
-        for label, widget in [('Model', self.model), ('Context capacity', self.context)]:
-            layout.pack_start(Gtk.Label(label=label, xalign=0), False, False, 0)
-            layout.pack_start(widget, False, False, 0)
-        for widget in (self.thinking, self.browser):
-            layout.pack_start(widget, False, False, 0)
-        self.estimate = Gtk.Label(xalign=0)
-        self.estimate.set_line_wrap(True)
-        layout.pack_start(self.estimate, False, False, 0)
-        self.status = Gtk.Label(label='Server stopped', xalign=0)
+        for preset in self.presets:
+            suffix = " ★" if preset.recommended else ""
+            self.model.append(preset.preset_id, preset.display_name + suffix)
+        default_id = next(
+            (preset.preset_id for preset in self.presets if preset.preset_id == "minicpm5"),
+            self.presets[0].preset_id,
+        )
+        self.model.set_active_id(default_id)
+        self.model.connect("changed", self.model_changed)
+        self.role = Gtk.Label(xalign=0)
+        self.role.set_line_wrap(True)
+        layout.pack_start(Gtk.Label(label="Model preset", xalign=0), False, False, 0)
+        layout.pack_start(self.model, False, False, 0)
+        layout.pack_start(self.role, False, False, 0)
+
+        self.status = Gtk.Label(label="Services stopped", xalign=0)
         self.status.set_line_wrap(True)
         layout.pack_start(self.status, False, False, 0)
-        buttons = Gtk.Box(spacing=6)
-        layout.pack_start(buttons, False, False, 0)
-        self.start = self.button(buttons, 'Start', self.start_server)
-        self.stop = self.button(buttons, 'Stop', self.stop_server)
-        self.open = self.button(buttons, 'Open chat', lambda *_: webbrowser.open(URL))
-        self.button(buttons, 'Copy API key', self.copy_key)
-        self.button(buttons, 'Log', self.open_log)
-        self.model.connect('changed', self.model_changed)
-        self.context.connect('changed', self.update_estimate)
-        self.model.set_active(1)
+
+        service_buttons = Gtk.Box(spacing=6)
+        layout.pack_start(service_buttons, False, False, 0)
+        self.router_start = self.button(service_buttons, "Start LLM", self.start_router)
+        self.router_stop = self.button(service_buttons, "Stop LLM", self.stop_router)
+        self.image_start = self.button(service_buttons, "Start imaging", self.start_imaging)
+        self.image_stop = self.button(service_buttons, "Stop imaging", self.stop_imaging)
+
+        workload_buttons = Gtk.Box(spacing=6)
+        layout.pack_start(workload_buttons, False, False, 0)
+        self.load = self.button(workload_buttons, "Load selected model", self.load_model)
+        self.unload = self.button(workload_buttons, "Unload model", self.unload_model)
+        self.chat = self.button(workload_buttons, "Open chat", lambda *_: webbrowser.open(ROUTER_URL))
+        self.imaging = self.button(workload_buttons, "Open imaging UI", lambda *_: webbrowser.open(IMAGING_URL))
+
+        utility_buttons = Gtk.Box(spacing=6)
+        layout.pack_start(utility_buttons, False, False, 0)
+        self.button(utility_buttons, "LLM log", lambda *_: self.open_latest_log("llama-router"))
+        self.button(utility_buttons, "Imaging log", lambda *_: self.open_latest_log("imaging-server"))
+        self.button(utility_buttons, "Watchdog logs", self.open_watchdog_logs)
+
+        self.model_changed()
         self.update_controls()
         GLib.timeout_add(500, self.poll)
 
     def button(self, box, label, callback):
-        button = Gtk.Button(label=label)
-        button.connect('clicked', callback)
-        box.pack_start(button, True, True, 0)
-        return button
+        widget = Gtk.Button(label=label)
+        widget.connect("clicked", callback)
+        box.pack_start(widget, True, True, 0)
+        return widget
+
+    def selected_preset(self):
+        preset_id = self.model.get_active_id()
+        return next(preset for preset in self.presets if preset.preset_id == preset_id)
 
     def model_changed(self, *_):
-        index = self.model.get_active()
-        model = MODELS[index]
-        self.context.remove_all()
-        for capacity in model[2]:
-            self.context.append(str(capacity), f'{capacity}K tokens')
-        self.context.set_active_id(str(model[3]))
-        self.thinking.set_active(False)
-        self.update_controls()
-        self.update_estimate()
-
-    def update_estimate(self, *_):
-        capacity = self.context.get_active_id()
-        if capacity is None:
-            return
-        model = MODELS[self.model.get_active()]
-        gib = (model[4] + model[5]*int(capacity) + model[6])/1024
-        self.estimate.set_text(f'Estimated weights + context: {gib:.2f} GiB\nExcludes compute buffers and other system usage.')
-
-    def update_controls(self):
-        idle = self.phase == 'stopped'
-        for widget in (self.model, self.context, self.browser, self.start):
-            widget.set_sensitive(idle)
-        self.thinking.set_sensitive(idle and self.model.get_active() != 0)
-        self.stop.set_sensitive(self.phase in ('starting', 'running'))
-        self.open.set_sensitive(self.phase == 'running')
-
-    def command(self):
-        index = self.model.get_active()
-        model = HOME / 'Models' / MODELS[index][1]
-        if not SERVER.is_file() or not os.access(SERVER, os.X_OK):
-            raise RuntimeError(f'Server executable missing: {SERVER}')
-        if not model.is_file():
-            raise RuntimeError(f'Model missing: {model}')
-        args = [str(SERVER), '-m', str(model), '-ngl', '99', '-c', str(int(self.context.get_active_id())*1024), '-fa', 'on', '--cache-type-k', 'q8_0', '--cache-type-v', 'q8_0', '--parallel', '1', '--host', '127.0.0.1', '--port', '8080', '--api-key-file', str(CONFIG / 'api-key')]
-        if index != 0:
-            args += ['--chat-template-kwargs', json.dumps({'enable_thinking': self.thinking.get_active()})]
-        return args
-
-    def start_server(self, *_):
-        import socket
-        try:
-            args = self.command()
-            with socket.socket() as sock:
-                sock.bind(('127.0.0.1', 8080))
-            STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
-            with (STATE / 'server.log').open('w') as log:
-                self.process = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-        except (OSError, RuntimeError) as exc:
-            self.status.set_text(f'Cannot start: {exc}')
-            return
-        self.phase = 'starting'
-        self.deadline = time.monotonic() + 180
-        self.status.set_text('Loading model…')
+        preset = self.selected_preset()
+        self.role.set_text(
+            f"{preset.role} · {preset.context_size:,}-token preset context"
+        )
         self.update_controls()
 
-    def stop_server(self, *_):
-        if self.process is not None:
-            self.process.terminate()
-            self.phase = 'stopping'
-            self.deadline = time.monotonic() + 10
-            self.status.set_text('Stopping server…')
-            self.update_controls()
+    def run_operation(self, description, operation):
+        if self.busy:
+            return
+        self.busy = True
+        self.operation_error = None
+        self.operation_result = None
+        self.status.set_text(description)
+        self.update_controls()
+
+        def execute():
+            try:
+                operation()
+            except Exception as error:
+                self.operation_error = str(error)
+            else:
+                self.operation_result = True
+            finally:
+                GLib.idle_add(self.operation_finished)
+
+        threading.Thread(target=execute, daemon=True).start()
+
+    def operation_finished(self):
+        self.busy = False
+        if self.operation_error:
+            self.status.set_text("Operation failed: " + self.operation_error)
+        else:
+            self.status.set_text("Operation completed.")
+        self.update_controls()
+        return GLib.SOURCE_REMOVE
+
+    def start_router(self, *_):
+        self.run_operation(
+            "Starting llama.cpp router…",
+            lambda: (self.services.start(Service.LLM_ROUTER),
+                     self._wait_for_listener(Service.LLM_ROUTER)),
+        )
+
+    def stop_router(self, *_):
+        def stop():
+            self.workloads.unload_model()
+            self.services.stop(Service.LLM_ROUTER)
+        self.run_operation("Unloading model and stopping LLM…", stop)
+
+    def start_imaging(self, *_):
+        def start():
+            self.workloads.prepare_imaging()
+            self.services.start(Service.IMAGING)
+            self._wait_for_listener(Service.IMAGING)
+        self.run_operation("Clearing language model and starting imaging…", start)
+
+    def stop_imaging(self, *_):
+        self.run_operation(
+            "Stopping imaging server…",
+            lambda: self.services.stop(Service.IMAGING),
+        )
+
+    def load_model(self, *_):
+        preset = self.selected_preset()
+        self.run_operation(
+            f"Loading {preset.display_name}…",
+            lambda: self.workloads.load_model(preset),
+        )
+
+    def unload_model(self, *_):
+        self.run_operation("Unloading language model…", self.workloads.unload_model)
+
+    def _wait_for_listener(self, service):
+        profile = self.services.profiles[service]
+        if not self.services.wait_until_listening(service, 180):
+            raise ServiceError(f"{service.value} did not listen on port {profile.port}")
 
     def poll(self):
-        if self.process is None:
-            return True
-        code = self.process.poll()
-        if code is not None:
-            expected = self.phase == 'stopping'
-            self.process = None
-            self.phase = 'stopped'
-            self.status.set_text('Server stopped' if expected else f'Server exited ({code}). Check Log.')
+        if not self.busy and Service.LLM_ROUTER in self.services.running_services:
+            try:
+                self.services.sync_llm_worker()
+            except ServiceError as error:
+                self.status.set_text(f"Watchdog error: {error}")
+        if not self.busy:
             self.update_controls()
-            if self.closing:
-                self.destroy()
-                return False
-        elif self.phase == 'starting':
-            if time.monotonic() > self.deadline:
-                self.stop_server()
-            else:
-                self.check_health()
-        elif self.phase == 'stopping' and time.monotonic() > self.deadline:
-            self.process.kill()
-        return True
+        return GLib.SOURCE_CONTINUE
 
-    def check_health(self):
-        request = urllib.request.Request(URL + '/health', headers={'Authorization': 'Bearer ' + self.key})
-        try:
-            with urllib.request.urlopen(request, timeout=0.2) as response:
-                if json.load(response).get('status') != 'ok':
-                    return
-        except (OSError, ValueError):
+    def update_controls(self):
+        if not hasattr(self, "router_start"):
             return
-        self.phase = 'running'
-        self.status.set_text('Ready · ' + URL + ' · API: /v1')
-        self.update_controls()
-        if self.browser.get_active():
-            webbrowser.open(URL)
+        running = self.services.running_services
+        router_running = Service.LLM_ROUTER in running
+        imaging_running = Service.IMAGING in running
+        idle = not self.busy
+        self.model.set_sensitive(idle and router_running)
+        self.router_start.set_sensitive(idle and not router_running)
+        self.router_stop.set_sensitive(idle and router_running)
+        self.image_start.set_sensitive(idle and not imaging_running)
+        self.image_stop.set_sensitive(idle and imaging_running)
+        self.load.set_sensitive(idle and router_running)
+        self.unload.set_sensitive(idle and router_running)
+        self.chat.set_sensitive(idle and router_running)
+        self.imaging.set_sensitive(idle and imaging_running)
 
-    def copy_key(self, *_):
-        from gi.repository import Gdk
-        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(self.key, -1)
-
-    def open_log(self, *_):
-        path = STATE / 'server.log'
-        if path.exists():
-            subprocess.Popen(['xdg-open', str(path)])
+    def open_latest_log(self, prefix):
+        logs = sorted(STATE.glob(prefix + ".*"))
+        if logs:
+            subprocess.Popen(["xdg-open", str(logs[-1])])
         else:
-            self.status.set_text('No server log yet.')
+            self.status.set_text("No matching log exists yet.")
+
+    def open_watchdog_logs(self, *_):
+        directory = STATE / "watchdogs"
+        if directory.exists():
+            subprocess.Popen(["xdg-open", str(directory)])
+        else:
+            self.status.set_text("No watchdog logs exist yet.")
 
     def close_requested(self, *_):
-        if self.process is None:
-            return False
+        if self.busy:
+            self.status.set_text("Wait for the current operation before closing.")
+            return True
         self.closing = True
-        if self.phase != 'stopping':
-            self.stop_server()
-        return True
+        try:
+            self.services.shutdown()
+        except ServiceError as error:
+            self.status.set_text(f"Shutdown error: {error}")
+            self.closing = False
+            return True
+        return False
 
-if __name__ == '__main__':
-    launcher = Launcher()
-    launcher.show_all()
+
+if __name__ == "__main__":
     try:
-        Gtk.main()
-    finally:
-        if launcher.process is not None and launcher.process.poll() is None:
-            launcher.process.terminate()
-            try:
-                launcher.process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                launcher.process.kill()
-                launcher.process.wait()
+        launcher = Launcher()
+    except (ModelConfigError, OSError) as error:
+        dialog = Gtk.MessageDialog(
+            transient_for=None,
+            flags=0,
+            message_type=Gtk.MessageType.ERROR,
+            buttons=Gtk.ButtonsType.CLOSE,
+            text="BC-250 configuration error",
+        )
+        dialog.format_secondary_text(str(error))
+        dialog.run()
+        dialog.destroy()
+        raise SystemExit(1)
+    launcher.show_all()
+    Gtk.main()
