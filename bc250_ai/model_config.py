@@ -83,7 +83,7 @@ def _load_metadata(path: Path | None) -> dict:
 
 
 def _display_name(model_path: Path) -> str:
-    name = model_path.name
+    name = model_path.name.removesuffix(".gguf")
     for suffix in ("-00001-of-00002", "-0001-of-0002"):
         name = name.removesuffix(suffix)
-    return name.removesuffix(".gguf").replace("-", " ").replace("_", " ")
+    return name.replace("-", " ").replace("_", " ")
