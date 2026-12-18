@@ -47,7 +47,7 @@ The committed `memory-watchdog.py` on `main` has now been reviewed. Its policy i
 The watchdog lifecycle is now implemented in `bc250_ai.watchdog_manager.WatchdogManager` and composed into `ServiceManager`:
 
 - Starting the imaging server starts a separate watchdog against the `sd-server` PID. If the watchdog cannot be started, the imaging service is stopped rather than left unmonitored.
-- The router is never passed to the memory watchdog. The caller periodically invokes `ServiceManager.sync_llm_worker()`; the watchdog manager reads the router's direct children from procfs and attaches only to a single `llama-server` child.
+- The router is never passed to the memory watchdog. The caller periodically invokes `ServiceManager.sync_llm_worker()`; the watchdog manager reads direct children across all router threads in procfs and attaches only to a single `llama-server` child.
 - No worker means no new watchdog. If a previously watched worker has become orphaned from the router but remains alive, its watchdog is retained. A replacement worker is not adopted until the previous target has exited. Multiple matching children are treated as an error rather than choosing one arbitrarily.
 - Each watchdog runs in its own process group, writes a unique JSONL sample file and diagnostic log under the launcher state directory, and is stopped before its corresponding server process group. The watchdog process never owns or terminates a different target during normal shutdown; only its own safety policy can terminate the watched target.
 - Service process-group checks inspect procfs and ignore zombie members, so an exited leader or unreaped zombie does not cause shutdown to wait indefinitely while live descendants are absent.
