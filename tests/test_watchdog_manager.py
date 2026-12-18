@@ -162,3 +162,42 @@ def test_stopping_watchdog_signals_its_own_process_group(tmp_path, monkeypatch):
     killpg.assert_called_once_with(900, signal.SIGTERM)
     process.wait.assert_called_once()
     assert watchdogs.watched_targets == {}
+
+
+def test_missing_router_child_keeps_monitoring_a_live_orphan(tmp_path):
+    popen = Mock()
+    process = Mock()
+    process.pid = 900
+    process.poll.return_value = None
+    popen.return_value = process
+    watchdogs, proc_root = manager(tmp_path, popen)
+    fake_proc(proc_root, 100, "llama-server", [101])
+    fake_proc(proc_root, 101, "llama-server")
+    watchdogs.sync_llm_worker(100)
+
+    (proc_root / "100" / "task" / "100" / "children").write_text("")
+
+    assert watchdogs.sync_llm_worker(100) == 101
+    assert watchdogs.watched_targets == {"llm-worker": 101}
+    popen.assert_called_once()
+
+
+def test_worker_change_waits_for_previous_worker_to_exit(tmp_path):
+    popen = Mock()
+    process = Mock()
+    process.pid = 900
+    process.poll.return_value = None
+    popen.return_value = process
+    watchdogs, proc_root = manager(tmp_path, popen)
+    fake_proc(proc_root, 100, "llama-server", [101])
+    fake_proc(proc_root, 101, "llama-server")
+    watchdogs.sync_llm_worker(100)
+
+    fake_proc(proc_root, 102, "llama-server")
+    (proc_root / "100" / "task" / "100" / "children").write_text("102")
+
+    with pytest.raises(WatchdogError, match="Previous worker 101 is still alive"):
+        watchdogs.sync_llm_worker(100)
+
+    assert watchdogs.watched_targets == {"llm-worker": 101}
+    popen.assert_called_once()
