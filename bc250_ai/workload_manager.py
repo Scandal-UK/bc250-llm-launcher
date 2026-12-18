@@ -109,7 +109,7 @@ class WorkloadManager:
         self.active_model = None
 
     def prepare_imaging(self, timeout_seconds: float = 60) -> None:
-        self._require_imaging()
+        """Clear heavyweight language residency before an imaging workload."""
         self.unload_model(timeout_seconds)
         self._wait_until_no_loaded_models(timeout_seconds)
 
