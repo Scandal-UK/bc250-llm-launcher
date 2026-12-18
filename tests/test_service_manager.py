@@ -106,7 +106,9 @@ def test_stopping_one_service_does_not_stop_the_other(tmp_path, monkeypatch):
     imaging.pid = 5678
     imaging.poll.return_value = None
     popen = Mock(side_effect=[router, imaging])
-    manager = ServiceManager(profiles(tmp_path), tmp_path / "state", popen=popen)
+    manager = ServiceManager(
+        profiles(tmp_path), tmp_path / "state", popen=popen, watchdogs=Mock()
+    )
     monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
     manager._signal_group = Mock()
     manager._group_exists = Mock(return_value=False)
