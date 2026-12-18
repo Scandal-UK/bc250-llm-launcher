@@ -1,0 +1,148 @@
+import signal
+import subprocess
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+from bc250_ai.service_manager import (
+    Service,
+    ServiceError,
+    ServiceManager,
+    ServiceProfile,
+    build_command,
+)
+
+
+def profiles(tmp_path):
+    executable = tmp_path / "server"
+    executable.write_text("#!/bin/sh\n")
+    executable.chmod(0o755)
+    return {
+        service: ServiceProfile(
+            service, executable,
+            8080 if service is Service.LLM_ROUTER else 1234,
+            f"{service.value}.log",
+        )
+        for service in Service
+    }
+
+
+def test_router_command_matches_clean_start(tmp_path):
+    profile = ServiceProfile(
+        Service.LLM_ROUTER, Path("/bin/llama-server"), 8080, "router.log"
+    )
+
+    assert build_command(profile, tmp_path) == [
+        "/bin/llama-server",
+        "--models-preset", str(tmp_path / "bc250-models.ini"),
+        "--models-max", "1",
+        "--no-models-autoload",
+        "--host", "127.0.0.1",
+        "--port", "8080",
+    ]
+
+
+def test_imaging_command_keeps_validated_memory_settings(tmp_path):
+    profile = ServiceProfile(
+        Service.IMAGING, Path("/bin/sd-server"), 1234, "imaging.log"
+    )
+
+    command = build_command(profile, tmp_path)
+
+    assert command[command.index("--weight-residency-ttl") + 1] == "60"
+    assert command[command.index("--weight-staging-ttl") + 1] == "60"
+    assert command[command.index("--max-pending-jobs") + 1] == "1"
+    assert command[command.index("--vae-tile-size") + 1] == "512"
+
+
+def test_missing_executable_is_rejected(tmp_path):
+    profile = ServiceProfile(
+        Service.LLM_ROUTER, tmp_path / "missing", 8080, "router.log"
+    )
+    manager = ServiceManager({Service.LLM_ROUTER: profile}, tmp_path / "state")
+
+    with pytest.raises(ServiceError, match="missing or not executable"):
+        manager.start(Service.LLM_ROUTER)
+
+
+def test_both_servers_can_run_at_the_same_time(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 1234
+    process.poll.return_value = None
+    popen = Mock(return_value=process)
+    manager = ServiceManager(profiles(tmp_path), tmp_path / "state", popen=popen)
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+
+    manager.start(Service.LLM_ROUTER)
+    manager.start(Service.IMAGING)
+
+    assert manager.running_services == frozenset(Service)
+    assert popen.call_count == 2
+    assert all(call.kwargs["start_new_session"] for call in popen.call_args_list)
+
+
+def test_start_is_idempotent_for_an_already_running_service(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 1234
+    process.poll.return_value = None
+    popen = Mock(return_value=process)
+    manager = ServiceManager(profiles(tmp_path), tmp_path / "state", popen=popen)
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+
+    manager.start(Service.LLM_ROUTER)
+    manager.start(Service.LLM_ROUTER)
+
+    popen.assert_called_once()
+
+
+def test_stopping_one_service_does_not_stop_the_other(tmp_path, monkeypatch):
+    router = Mock()
+    router.pid = 1234
+    router.poll.return_value = None
+    imaging = Mock()
+    imaging.pid = 5678
+    imaging.poll.return_value = None
+    popen = Mock(side_effect=[router, imaging])
+    manager = ServiceManager(profiles(tmp_path), tmp_path / "state", popen=popen)
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+    manager._signal_group = Mock()
+    manager._group_exists = Mock(return_value=False)
+
+    manager.start(Service.LLM_ROUTER)
+    manager.start(Service.IMAGING)
+    manager.stop(Service.LLM_ROUTER)
+
+    assert manager.running_services == {Service.IMAGING}
+    manager._signal_group.assert_called_once_with(1234, signal.SIGTERM)
+
+
+def test_start_uses_separate_log_and_devnull_stdin(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 1234
+    process.poll.return_value = None
+    popen = Mock(return_value=process)
+    manager = ServiceManager(profiles(tmp_path), tmp_path / "state", popen=popen)
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+
+    manager.start(Service.LLM_ROUTER)
+
+    kwargs = popen.call_args.kwargs
+    assert kwargs["stdin"] == subprocess.DEVNULL
+    assert kwargs["stdout"].name.endswith("llm-router.log")
+    assert kwargs["stderr"] == subprocess.STDOUT
+
+
+def test_listener_timeout_does_not_claim_readiness(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 1234
+    process.poll.return_value = None
+    manager = ServiceManager(
+        profiles(tmp_path), tmp_path / "state", popen=Mock(return_value=process)
+    )
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+    monkeypatch.setattr(manager, "_can_connect", lambda _port: False)
+
+    manager.start(Service.LLM_ROUTER)
+
+    assert not manager.wait_until_listening(Service.LLM_ROUTER, timeout_seconds=0)
