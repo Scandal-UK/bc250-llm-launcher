@@ -15,7 +15,7 @@ A native Vulkan local AI workstation project for the AMD BC-250, developed on Ca
 | Image generation/editing | Native stable-diffusion.cpp Vulkan; FLUX.2 Klein 4B is the default, 9B is an alternative. Sequential FLUX residency expiry and MiniCPM5 hand-off verified; simultaneous imaging-plus-language inference remains untested. |
 | Upscaling | Real-ESRGAN x4plus CLI verified through 8192×8192. |
 | Video generation | Evaluated and deferred because output quality was not useful. |
-| GTK3 launcher | Original launcher remains a historical implementation with old model defaults; integration with current profiles is pending. |
+| GTK3 launcher | Configuration-driven model selection, router/imaging service controls, worker readiness and watchdog lifecycle integration are implemented on `workload-supervisor`; hardware acceptance is pending. |
 
 ## Runtime architecture
 
@@ -32,6 +32,7 @@ Use native Vulkan and supported upstream options. Do not patch third-party sourc
 ## Documentation
 
 - [Engineering handover](HANDOVER.md) — validated commands, configuration and immediate next steps.
+- [Current launcher guide](docs/launcher.md) — preset discovery, service controls and workload hand-off.
 - [Research index](docs/index.md) — detailed topic documents.
 - [Architecture and decisions](docs/architecture.md) — process and resource-management design.
 - [Benchmark results](docs/benchmarks.md) and [evidence register](benchmarks/evidence.md).
