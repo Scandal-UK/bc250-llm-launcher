@@ -60,12 +60,13 @@ def test_load_refuses_when_router_is_not_running():
         workload.load_model(ModelPreset("x", __import__("pathlib").Path("/x"), 1024, "X"))
 
 
-def test_imaging_requires_running_server():
-    workload, services, _ = manager()
-    services.running_services = frozenset({Service.LLM_ROUTER})
+def test_imaging_handoff_unloads_any_loaded_router_model():
+    workload, _, router = manager({"qwen4": "loaded"})
 
-    with pytest.raises(WorkloadError, match="Imaging server is not running"):
-        workload.prepare_imaging()
+    workload.prepare_imaging()
+
+    assert router.unloads == ["qwen4"]
+    assert workload.active_model is None
 
 
 def test_router_client_load_and_unload_paths():
