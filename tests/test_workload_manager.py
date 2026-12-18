@@ -21,7 +21,10 @@ class FakeRouter:
         self.statuses[model_id] = "unloaded"
 
     def models(self):
-        return tuple(RouterModel(key, value) for key, value in self.statuses.items())
+        return tuple(RouterModel(key, value, ("--port", "12345")) for key, value in self.statuses.items())
+
+    def worker_ready(self, model):
+        return True
 
 
 def manager(statuses=None):
@@ -82,3 +85,20 @@ def test_router_client_load_and_unload_paths():
 
     assert responses[0][0].endswith("/models/load")
     assert responses[1][0].endswith("/models/unload?wait=1")
+
+
+def test_loading_language_is_refused_while_imaging_server_is_running():
+    workload, _, _ = manager()
+
+    with pytest.raises(WorkloadError, match="Stop the imaging server"):
+        workload.load_model(ModelPreset("qwen4", __import__("pathlib").Path("/qwen4"), 65536, "Qwen4"))
+
+
+def test_imaging_can_start_when_router_is_stopped():
+    workload, services, router = manager()
+    services.running_services = frozenset()
+
+    workload.prepare_imaging()
+
+    assert router.unloads == []
+    assert workload.active_model is None
