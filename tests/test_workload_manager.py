@@ -103,3 +103,35 @@ def test_imaging_can_start_when_router_is_stopped():
 
     assert router.unloads == []
     assert workload.active_model is None
+
+def test_router_model_exposes_dynamic_worker_port():
+    import io
+    from unittest.mock import patch
+
+    payload = {
+        "data": [{
+            "id": "qwen4",
+            "status": {"value": "loaded", "args": ["--port", "43127"]},
+        }]
+    }
+    client = RouterClient(request=lambda *_args, **_kwargs: io.BytesIO(
+        __import__("json").dumps(payload).encode()
+    ))
+
+    model, = client.models()
+
+    assert model.arguments == ("--port", "43127")
+
+
+def test_worker_health_check_uses_router_assigned_port():
+    import io
+
+    requests = []
+    def request(req, timeout):
+        requests.append((req.full_url, timeout))
+        return Mock(status=200, __enter__=lambda self: self, __exit__=lambda *args: None)
+
+    client = RouterClient(request=request)
+
+    assert client.worker_ready(RouterModel("qwen4", "loaded", ("--port", "43127")))
+    assert requests == [("http://127.0.0.1:43127/health", 0.5)]
