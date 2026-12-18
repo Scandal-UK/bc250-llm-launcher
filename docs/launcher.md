@@ -139,7 +139,7 @@ This JSON file supplies display names, roles and recommendation markers only. It
 - **Unload model** waits for router residency to clear.
 - **Start imaging** unloads language model residency before starting stable-diffusion.cpp on loopback port 1234.
 - **Stop imaging** is a separate action. The launcher refuses to load a language model while the imaging server is still running, so an in-flight image job is not killed by an automatic service switch.
-- LLM worker and imaging memory watchdogs are managed with their corresponding service lifecycle. Worker synchronisation runs from the GTK polling loop.
+- LLM worker and imaging memory watchdogs are managed with their corresponding service lifecycle. Worker synchronisation runs from the GTK polling loop. Low available RAM alone does not terminate a worker: it must coincide with sustained memory pressure (full PSI above 5% or swap growth above 1 GiB). Severe full PSI above 10% or swap growth above 2 GiB remain independent termination conditions; each condition must persist for three consecutive one-second samples.
 - Potentially long operations run outside the GTK event loop. Closing the window during an operation is refused; normal close performs bounded service shutdown.
 
 The server daemons can coexist, but the launcher enforces sequential heavyweight model residency. It does not claim simultaneous imaging and language inference is safe.
