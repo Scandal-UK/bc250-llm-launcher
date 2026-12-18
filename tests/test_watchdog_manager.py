@@ -111,6 +111,7 @@ def test_worker_change_replaces_only_its_watchdog(tmp_path, monkeypatch):
 
     fake_proc(proc_root, 102, "llama-server")
     (proc_root / "100" / "task" / "100" / "children").write_text("102")
+    (proc_root / "101" / "stat").write_text("101 (llama-server) Z 1 1 1")
     monkeypatch.setattr("bc250_ai.watchdog_manager.os.killpg", Mock())
     watchdogs.sync_llm_worker(100)
 
