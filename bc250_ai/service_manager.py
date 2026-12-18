@@ -127,13 +127,19 @@ class ServiceManager:
         if current is not None and current.process.poll() is None:
             return
         if current is not None:
-            self._retire_record(service)
+            # The leader may have exited while a child remains in its group.
+            self.stop(service)
 
         profile = self.profiles[service]
         self._validate_executable(profile)
         self._validate_port_available(profile.port)
+        if service is Service.IMAGING:
+            (Path.home() / "Projects/stable-diffusion.cpp/results/server").mkdir(
+                parents=True, exist_ok=True
+            )
         self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-        log_handle = (self.state_dir / profile.log_name).open("a", encoding="utf-8")
+        log_path = self.state_dir / f"{profile.log_name}.{time.time_ns()}"
+        log_handle = log_path.open("a", encoding="utf-8")
 
         try:
             process = self._popen(
