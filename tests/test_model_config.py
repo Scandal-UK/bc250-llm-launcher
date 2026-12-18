@@ -63,3 +63,12 @@ def test_rejects_invalid_metadata(tmp_path):
 
     with pytest.raises(ModelConfigError, match="JSON object"):
         load_model_presets(config, metadata)
+
+
+def test_removes_split_gguf_shard_suffix_from_display_name(tmp_path):
+    config = tmp_path / "models.ini"
+    config.write_text("[qwen4]\\nmodel = /models/Qwen4-35B-A3B-00001-of-00002.gguf\\nctx-size = 65536\\n")
+
+    preset, = load_model_presets(config)
+
+    assert preset.display_name == "Qwen4 35B A3B"
