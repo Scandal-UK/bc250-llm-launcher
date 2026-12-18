@@ -1,0 +1,65 @@
+import json
+
+import pytest
+
+from bc250_ai.model_config import ModelConfigError, load_model_presets
+
+
+def test_reads_named_presets_and_ignores_global_defaults(tmp_path):
+    config = tmp_path / "models.ini"
+    config.write_text("""[*]
+n-gpu-layers = 99
+[qwen4]
+model = /models/qwen4-00001-of-00002.gguf
+ctx-size = 65536
+chat-template-kwargs = {"reasoning_effort":"low"}
+[minicpm5]
+model = /models/minicpm5.gguf
+ctx-size = 65536
+""")
+
+    presets = load_model_presets(config)
+
+    assert [preset.preset_id for preset in presets] == ["qwen4", "minicpm5"]
+    assert presets[0].context_size == 65536
+    assert presets[0].display_name == "qwen4"
+    assert presets[1].model_path.name == "minicpm5.gguf"
+
+
+def test_applies_optional_presentation_metadata_without_changing_preset(tmp_path):
+    config = tmp_path / "models.ini"
+    config.write_text("[minicpm5]\nmodel = /models/MiniCPM5.gguf\nctx-size = 65536\n")
+    metadata = tmp_path / "models.json"
+    metadata.write_text(json.dumps({
+        "minicpm5": {"name": "MiniCPM5", "role": "Hermes default", "recommended": True}
+    }))
+
+    preset, = load_model_presets(config, metadata)
+
+    assert preset.display_name == "MiniCPM5"
+    assert preset.role == "Hermes default"
+    assert preset.recommended is True
+    assert preset.context_size == 65536
+
+
+@pytest.mark.parametrize("body", [
+    "[broken]\nmodel = /models/a.gguf\n",
+    "[missing-context]\nmodel = /models/a.gguf\n",
+    "[bad-context]\nmodel = /models/a.gguf\nctx-size = many\n",
+    "[zero-context]\nmodel = /models/a.gguf\nctx-size = 0\n",
+])
+def test_rejects_invalid_preset(body, tmp_path):
+    config = tmp_path / "models.ini"
+    config.write_text(body)
+    with pytest.raises(ModelConfigError):
+        load_model_presets(config)
+
+
+def test_rejects_invalid_metadata(tmp_path):
+    config = tmp_path / "models.ini"
+    config.write_text("[a]\nmodel = /models/a.gguf\nctx-size = 1024\n")
+    metadata = tmp_path / "models.json"
+    metadata.write_text("[]")
+
+    with pytest.raises(ModelConfigError, match="JSON object"):
+        load_model_presets(config, metadata)
