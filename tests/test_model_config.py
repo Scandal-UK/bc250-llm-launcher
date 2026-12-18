@@ -113,5 +113,5 @@ ctx-size = 16384
     assert [preset.preset_id for preset in presets] == [
         "qwen4", "qwen35-heretic", "minicpm5", "nanbeige43"
     ]
-    assert presets[0].display_name == "Qwen4 35B A3B Qwen4 35B A3B UD IQ2 XXS"
+    assert presets[0].display_name == "Qwen4 35B A3B UD IQ2 XXS"
     assert presets[2].context_size == 65536
