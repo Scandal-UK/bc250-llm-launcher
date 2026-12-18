@@ -80,7 +80,7 @@ The launcher should also appear as **BC-250 Local AI** in the desktop applicatio
 
 Select a model, context capacity and thinking mode, then press **Start**. The launcher polls `/health` and opens the default browser when the server is ready, if requested. **Open chat** reopens the interface; **Log** opens the latest server log.
 
-To change models, stop the current server before selecting another. Closing a browser tab does not stop the server; closing the launcher normally does. Startup has a 180-second timeout; shutdown allows ten seconds before forced termination.
+When the router is stopped, choose a preset for the next start. When it is running, changing the preset unloads the current model and loads the newly selected preset in place; the router and Hermes Webapp remain running. The selector is disabled during the switch. The operation completes only after the router reports the new model as loaded and its worker health endpoint returns HTTP 200. Closing a browser tab does not stop the server; closing the launcher normally does. Startup has a 180-second timeout; shutdown allows ten seconds before forced termination.
 
 | Model           | Intended use                        | Default context | Available contexts      | Thinking default |
 |-----------------|-------------------------------------|----------------:|-------------------------|------------------|
@@ -113,7 +113,7 @@ Paths, model definitions and memory estimates currently live in `bc250-ai.py`. L
 
 ## Known limitations
 
-The launcher was syntax-checked, not fully acceptance-tested. It starts one child process, polls health, and terminates it on normal shutdown. SIGKILL and abnormal shutdown may leave processes running. Model selection is locked while running; port is fixed at 8080; preferences are not persisted; each start replaces the log. Estimates cover weights and context, not system-wide physical RAM. Existing authentication and UI behaviour need regression testing after changes.
+The launcher was syntax-checked, not fully acceptance-tested. It starts one child process, polls health, and terminates it on normal shutdown. SIGKILL and abnormal shutdown may leave processes running. Model selection is disabled only while an operation is in progress or while imaging and the router are both running; port is fixed at 8080; preferences are not persisted; each start replaces the log. Estimates cover weights and context, not system-wide physical RAM. Existing authentication and UI behaviour need regression testing after changes.
 
 See [architecture](architecture.md) and [roadmap](roadmap.md) for the planned resource manager. No script implementation has been altered.
 
@@ -134,7 +134,7 @@ This JSON file supplies display names, roles and recommendation markers only. It
 ### Service and workload controls
 
 - **Start LLM** starts the llama.cpp router on loopback port 8080, then loads the currently selected preset. It reports completion only after the router reports the model as loaded and its worker health endpoint returns HTTP 200.
-- **Load selected model** remains available while the router is running, allowing a different preset to be loaded. Existing model residency is unloaded before the selected preset is loaded.
+- Changing **Model preset** while the router is running switches models in place. Existing model residency is unloaded before the selected preset is loaded. **Load selected model** remains available for an explicit load or retry.
 - Model readiness requires both the router's `loaded` status and HTTP 200 from the worker's dynamically assigned `/health` endpoint.
 - **Unload model** waits for router residency to clear.
 - **Start imaging** unloads language model residency before starting stable-diffusion.cpp on loopback port 1234.
