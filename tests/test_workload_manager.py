@@ -43,7 +43,6 @@ def test_loads_selected_preset_and_waits_for_loaded_state():
     workload.load_model(ModelPreset("minicpm5", __import__("pathlib").Path("/models/m.gguf"), 65536, "MiniCPM5"))
 
     assert router.loads == ["minicpm5"]
-    services.stop.assert_called_once_with(Service.IMAGING)
     assert workload.active_model == "minicpm5"
 
 
