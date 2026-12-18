@@ -1,6 +1,6 @@
 # Existing GTK3 launcher
 
-**Historical implementation guide (29–30 November 2026).** These are the existing launcher defaults, not the current recommended model roster. The original Python and desktop files are not changed by this documentation update. Do not download old models merely to reproduce these defaults; see [model selection](model-capabilities.md) and [current manual server profiles](language-server.md). The next implementation will bring the launcher into line with these findings.
+**Updated 18 December 2026.** The GTK3 application now uses the service and workload managers described below. The earlier installation and model tables in this document are historical; the current model source of truth is `~/bc250-models.ini`.
 
 ## Features
 
@@ -115,3 +115,34 @@ Paths, model definitions and memory estimates currently live in `bc250-ai.py`. L
 The launcher was syntax-checked, not fully acceptance-tested. It starts one child process, polls health, and terminates it on normal shutdown. SIGKILL and abnormal shutdown may leave processes running. Model selection is locked while running; port is fixed at 8080; preferences are not persisted; each start replaces the log. Estimates cover weights and context, not system-wide physical RAM. Existing authentication and UI behaviour need regression testing after changes.
 
 See [architecture](architecture.md) and [roadmap](roadmap.md) for the planned resource manager. No script implementation has been altered.
+
+
+## Current configuration-driven launcher
+
+The current GTK3 application discovers model presets from `~/bc250-models.ini`. It ignores the global `[*]` section as a model and reads each named preset's model path and `ctx-size`. All inference settings remain owned by llama.cpp; the launcher does not override them.
+
+Optional display metadata can be installed with:
+
+```fish
+mkdir -p ~/.config/bc250-ai
+cp config/model-metadata.example.json ~/.config/bc250-ai/models.json
+```
+
+This JSON file supplies display names, roles and recommendation markers only. It does not define model availability or inference settings. Presets absent from the metadata remain visible with a filename-derived name. MiniCPM5 is selected by default when present; otherwise the first configured preset is selected. This does not change Hermes' configured default.
+
+### Service and workload controls
+
+- **Start LLM** starts the llama.cpp router on loopback port 8080.
+- **Load selected model** asks the router to load the chosen preset. Existing model residency is unloaded before a different preset is loaded.
+- Model readiness requires both the router's `loaded` status and HTTP 200 from the worker's dynamically assigned `/health` endpoint.
+- **Unload model** waits for router residency to clear.
+- **Start imaging** unloads language model residency before starting stable-diffusion.cpp on loopback port 1234.
+- **Stop imaging** is a separate action. The launcher refuses to load a language model while the imaging server is still running, so an in-flight image job is not killed by an automatic service switch.
+- LLM worker and imaging memory watchdogs are managed with their corresponding service lifecycle. Worker synchronisation runs from the GTK polling loop.
+- Potentially long operations run outside the GTK event loop. Closing the window during an operation is refused; normal close performs bounded service shutdown.
+
+The server daemons can coexist, but the launcher enforces sequential heavyweight model residency. It does not claim simultaneous imaging and language inference is safe.
+
+### Current limitations
+
+The launcher does not track imaging queue completion or model-specific imaging readiness; it waits for the imaging TCP listener only. It does not manage Hermes request cancellation, speech sessions, vision projector profiles or microphone capture. Browser interfaces remain native. Final acceptance testing must be run on the BC-250; passing unit tests do not establish hardware stability.
