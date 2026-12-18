@@ -5,6 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from bc250_ai.watchdog_manager import WatchdogError
 from bc250_ai.service_manager import (
     Service,
     ServiceError,
@@ -210,3 +211,46 @@ def test_stopping_services_stops_their_watchdogs(tmp_path, monkeypatch):
 
     watchdogs.stop_llm_worker.assert_called_once()
     watchdogs.stop_imaging.assert_called_once()
+
+
+def test_imaging_start_rolls_back_if_watchdog_cannot_start(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 4321
+    process.poll.return_value = None
+    watchdogs = Mock()
+    watchdogs.start_imaging.side_effect = WatchdogError("cannot launch monitor")
+    manager = ServiceManager(
+        profiles(tmp_path), tmp_path / "state",
+        popen=Mock(return_value=process), watchdogs=watchdogs,
+    )
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+    manager._signal_group = Mock()
+    manager._group_exists = Mock(return_value=False)
+
+    with pytest.raises(ServiceError, match="Could not start imaging memory watchdog"):
+        manager.start(Service.IMAGING)
+
+    manager._signal_group.assert_called_once_with(4321, signal.SIGTERM)
+    assert manager.running_services == frozenset()
+
+
+def test_service_stops_even_if_watchdog_cleanup_reports_an_error(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 4321
+    process.poll.return_value = None
+    watchdogs = Mock()
+    manager = ServiceManager(
+        profiles(tmp_path), tmp_path / "state",
+        popen=Mock(return_value=process), watchdogs=watchdogs,
+    )
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+    manager._signal_group = Mock()
+    manager._group_exists = Mock(return_value=False)
+    manager.start(Service.IMAGING)
+    watchdogs.stop_imaging.side_effect = WatchdogError("monitor would not exit")
+
+    with pytest.raises(ServiceError, match="stopped, but its watchdog"):
+        manager.stop(Service.IMAGING)
+
+    manager._signal_group.assert_called_once_with(4321, signal.SIGTERM)
+    assert manager.running_services == frozenset()
