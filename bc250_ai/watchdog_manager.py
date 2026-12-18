@@ -193,9 +193,20 @@ class WatchdogManager:
                 comm = (self.proc_root / str(child_pid) / "comm").read_text().strip()
             except OSError:
                 continue
-            if comm == expected_comm:
+            if comm == expected_comm and self._is_live_process(child_pid):
                 matching.append(child_pid)
         return matching
 
     def _process_exists(self, pid: int) -> bool:
-        return (self.proc_root / str(pid)).exists()
+        return self._is_live_process(pid)
+
+    def _is_live_process(self, pid: int) -> bool:
+        try:
+            stat = (self.proc_root / str(pid) / "stat").read_text()
+        except OSError:
+            return False
+        closing_parenthesis = stat.rfind(")")
+        if closing_parenthesis < 0:
+            return False
+        fields_after_comm = stat[closing_parenthesis + 1:].split()
+        return bool(fields_after_comm) and fields_after_comm[0] not in {"Z", "X"}
