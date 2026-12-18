@@ -58,7 +58,8 @@ class RouterClient:
         if port is None:
             return False
         try:
-            with urlopen("http://127.0.0.1:" + str(port) + "/health", timeout=0.5) as response:
+            request = Request("http://127.0.0.1:" + str(port) + "/health")
+            with self._request(request, timeout=0.5) as response:
                 return response.status == 200
         except OSError:
             return False
@@ -111,6 +112,8 @@ class WorkloadManager:
     def load_model(self, preset: ModelPreset, timeout_seconds: float = 180) -> None:
         self._require_router()
         self._stop_imaging_before_language()
+        self.unload_model(timeout_seconds)
+        self._wait_until_no_loaded_models(timeout_seconds)
         try:
             self.router.load(preset.preset_id)
             self._wait_for_model(preset.preset_id, timeout_seconds)
@@ -122,8 +125,11 @@ class WorkloadManager:
         if self.active_model is None:
             self._unload_reported_models(timeout_seconds)
             return
-        self.router.unload(self.active_model)
-        self._wait_until_unloaded(self.active_model, timeout_seconds)
+        model_id = self.active_model
+        statuses = {model.model_id: model.status.lower() for model in self.router.models()}
+        if statuses.get(model_id) in {"loaded", "loading"}:
+            self.router.unload(model_id)
+            self._wait_until_unloaded(model_id, timeout_seconds)
         self.active_model = None
 
     def prepare_imaging(self, timeout_seconds: float = 60) -> None:
@@ -161,7 +167,7 @@ class WorkloadManager:
 
     def _unload_reported_models(self, timeout_seconds: float) -> None:
         for model in self.router.models():
-            if model.status.lower() == "loaded":
+            if model.status.lower() in {"loaded", "loading"}:
                 self.router.unload(model.model_id)
                 self._wait_until_unloaded(model.model_id, timeout_seconds)
 
