@@ -1,0 +1,253 @@
+"""Lifecycle management for the two native BC-250 server processes.
+
+Both servers are expected to run concurrently. Heavy model residency is a
+separate concern and must be coordinated by the workload layer.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+import os
+from pathlib import Path
+import signal
+import socket
+import subprocess
+import time
+from typing import Callable
+
+
+class Service(str, Enum):
+    LLM_ROUTER = "llm-router"
+    IMAGING = "imaging"
+
+
+class ServiceError(RuntimeError):
+    """A service could not be started or stopped safely."""
+
+
+@dataclass(frozen=True)
+class ServiceProfile:
+    service: Service
+    executable: Path
+    port: int
+    log_name: str
+
+
+@dataclass
+class RunningService:
+    profile: ServiceProfile
+    process: subprocess.Popen
+    log_handle: object
+
+
+def default_profiles(home: Path | None = None) -> dict[Service, ServiceProfile]:
+    home = home or Path.home()
+    return {
+        Service.LLM_ROUTER: ServiceProfile(
+            Service.LLM_ROUTER,
+            home / "Projects/llama.cpp-v1.2.0/build/bin/llama-server",
+            8080,
+            "llama-router.log",
+        ),
+        Service.IMAGING: ServiceProfile(
+            Service.IMAGING,
+            home / "Projects/stable-diffusion.cpp/build/bin/sd-server",
+            1234,
+            "imaging-server.log",
+        ),
+    }
+
+
+def build_command(profile: ServiceProfile, home: Path | None = None) -> list[str]:
+    """Return the tested clean-start command for a server."""
+    home = home or Path.home()
+
+    if profile.service is Service.LLM_ROUTER:
+        return [
+            str(profile.executable),
+            "--models-preset", str(home / "bc250-models.ini"),
+            "--models-max", "1",
+            "--no-models-autoload",
+            "--host", "127.0.0.1",
+            "--port", str(profile.port),
+        ]
+
+    if profile.service is Service.IMAGING:
+        return [
+            str(profile.executable),
+            "--model-dir", str(home / "Models/Imaging"),
+            "--hires-upscalers-dir", str(home / "Models/Imaging/upscale_models"),
+            "--backend", "vulkan0",
+            "--auto-fit", "on",
+            "--flash-attn", "on",
+            "--vae-tiling",
+            "--vae-tile-size", "512",
+            "--upscale-tile-size", "128",
+            "--upscale-repeats", "1",
+            "--weight-residency-ttl", "60",
+            "--weight-staging-ttl", "60",
+            "--max-pending-jobs", "1",
+            "--listen-ip", "127.0.0.1",
+            "--listen-port", str(profile.port),
+            "--output-dir",
+            str(home / "Projects/stable-diffusion.cpp/results/server"),
+            "-v",
+        ]
+
+    raise ValueError(f"Unsupported service: {profile.service}")
+
+
+class ServiceManager:
+    """Own independent process groups for the router and imaging server."""
+
+    def __init__(
+        self,
+        profiles: dict[Service, ServiceProfile] | None = None,
+        state_dir: Path | None = None,
+        popen: Callable = subprocess.Popen,
+        clock: Callable[[], float] = time.monotonic,
+        sleeper: Callable[[float], None] = time.sleep,
+    ):
+        self.profiles = profiles or default_profiles()
+        self.state_dir = state_dir or Path.home() / ".local/state/bc250-ai"
+        self._popen = popen
+        self._clock = clock
+        self._sleep = sleeper
+        self._running: dict[Service, RunningService] = {}
+
+    @property
+    def running_services(self) -> frozenset[Service]:
+        return frozenset(
+            service for service, running in self._running.items()
+            if running.process.poll() is None
+        )
+
+    def start(self, service: Service) -> None:
+        current = self._running.get(service)
+        if current is not None and current.process.poll() is None:
+            return
+        if current is not None:
+            self._retire_record(service)
+
+        profile = self.profiles[service]
+        self._validate_executable(profile)
+        self._validate_port_available(profile.port)
+        self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        log_handle = (self.state_dir / profile.log_name).open("a", encoding="utf-8")
+
+        try:
+            process = self._popen(
+                build_command(profile),
+                stdin=subprocess.DEVNULL,
+                stdout=log_handle,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError:
+            log_handle.close()
+            raise
+
+        self._running[service] = RunningService(profile, process, log_handle)
+
+    def wait_until_listening(
+        self, service: Service, timeout_seconds: float = 180
+    ) -> bool:
+        running = self._require_running(service)
+        deadline = self._clock() + timeout_seconds
+        while self._clock() < deadline:
+            if running.process.poll() is not None:
+                return False
+            if self._can_connect(running.profile.port):
+                return True
+            self._sleep(0.2)
+        return False
+
+    def stop(self, service: Service, timeout_seconds: float = 10) -> None:
+        running = self._running.get(service)
+        if running is None:
+            return
+
+        process = running.process
+        process_group = process.pid
+        self._signal_group(process_group, signal.SIGTERM)
+
+        try:
+            process.wait(timeout=timeout_seconds)
+        except subprocess.TimeoutExpired:
+            pass
+
+        deadline = self._clock() + timeout_seconds
+        while self._group_exists(process_group) and self._clock() < deadline:
+            self._sleep(0.1)
+
+        if self._group_exists(process_group):
+            self._signal_group(process_group, signal.SIGKILL)
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                raise ServiceError(f"{service.value} did not exit after SIGKILL")
+
+        self._retire_record(service)
+
+    def shutdown(self) -> None:
+        errors = []
+        for service in tuple(self._running):
+            try:
+                self.stop(service)
+            except ServiceError as error:
+                errors.append(str(error))
+        if errors:
+            raise ServiceError("; ".join(errors))
+
+    def _require_running(self, service: Service) -> RunningService:
+        running = self._running.get(service)
+        if running is None or running.process.poll() is not None:
+            raise ServiceError(f"{service.value} is not running")
+        return running
+
+    def _retire_record(self, service: Service) -> None:
+        running = self._running.pop(service, None)
+        if running is not None and not running.log_handle.closed:
+            running.log_handle.close()
+
+    @staticmethod
+    def _validate_executable(profile: ServiceProfile) -> None:
+        path = profile.executable
+        if not path.is_file() or not os.access(path, os.X_OK):
+            raise ServiceError(f"Server executable missing or not executable: {path}")
+
+    @staticmethod
+    def _validate_port_available(port: int) -> None:
+        with socket.socket() as sock:
+            try:
+                sock.bind(("127.0.0.1", port))
+            except OSError as error:
+                raise ServiceError(
+                    f"127.0.0.1:{port} is already in use; refusing to start a duplicate service"
+                ) from error
+
+    @staticmethod
+    def _can_connect(port: int) -> bool:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.2):
+                return True
+        except OSError:
+            return False
+
+    @staticmethod
+    def _signal_group(process_group: int, sig: signal.Signals) -> None:
+        try:
+            os.killpg(process_group, sig)
+        except ProcessLookupError:
+            pass
+
+    @staticmethod
+    def _group_exists(process_group: int) -> bool:
+        try:
+            os.killpg(process_group, 0)
+            return True
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
