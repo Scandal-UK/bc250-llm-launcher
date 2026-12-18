@@ -15,6 +15,7 @@ class FakeRouter:
 
     def load(self, model_id):
         self.loads.append(model_id)
+        self.statuses[model_id] = "loaded"
 
     def unload(self, model_id):
         self.unloads.append(model_id)
