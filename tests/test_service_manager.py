@@ -60,7 +60,9 @@ def test_missing_executable_is_rejected(tmp_path):
     profile = ServiceProfile(
         Service.LLM_ROUTER, tmp_path / "missing", 8080, "router.log"
     )
-    manager = ServiceManager({Service.LLM_ROUTER: profile}, tmp_path / "state")
+    manager = ServiceManager(
+        {Service.LLM_ROUTER: profile}, tmp_path / "state", watchdogs=Mock()
+    )
 
     with pytest.raises(ServiceError, match="missing or not executable"):
         manager.start(Service.LLM_ROUTER)
@@ -71,7 +73,7 @@ def test_both_servers_can_run_at_the_same_time(tmp_path, monkeypatch):
     process.pid = 1234
     process.poll.return_value = None
     popen = Mock(return_value=process)
-    manager = ServiceManager(profiles(tmp_path), tmp_path / "state", popen=popen)
+    manager = ServiceManager(profiles(tmp_path), tmp_path / "state", popen=popen, watchdogs=Mock())
     monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
 
     manager.start(Service.LLM_ROUTER)
@@ -138,7 +140,8 @@ def test_listener_timeout_does_not_claim_readiness(tmp_path, monkeypatch):
     process.pid = 1234
     process.poll.return_value = None
     manager = ServiceManager(
-        profiles(tmp_path), tmp_path / "state", popen=Mock(return_value=process)
+        profiles(tmp_path), tmp_path / "state", popen=Mock(return_value=process),
+        watchdogs=Mock(),
     )
     monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
     monkeypatch.setattr(manager, "_can_connect", lambda _port: False)
@@ -146,3 +149,62 @@ def test_listener_timeout_does_not_claim_readiness(tmp_path, monkeypatch):
     manager.start(Service.LLM_ROUTER)
 
     assert not manager.wait_until_listening(Service.LLM_ROUTER, timeout_seconds=0)
+
+
+def test_imaging_start_attaches_watchdog_to_server_pid(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 4321
+    process.poll.return_value = None
+    watchdogs = Mock()
+    manager = ServiceManager(
+        profiles(tmp_path), tmp_path / "state",
+        popen=Mock(return_value=process), watchdogs=watchdogs,
+    )
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+
+    manager.start(Service.IMAGING)
+
+    watchdogs.start_imaging.assert_called_once_with(4321)
+
+
+def test_router_worker_sync_uses_router_pid(tmp_path, monkeypatch):
+    process = Mock()
+    process.pid = 1234
+    process.poll.return_value = None
+    watchdogs = Mock()
+    watchdogs.sync_llm_worker.return_value = 5678
+    manager = ServiceManager(
+        profiles(tmp_path), tmp_path / "state",
+        popen=Mock(return_value=process), watchdogs=watchdogs,
+    )
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+
+    manager.start(Service.LLM_ROUTER)
+
+    assert manager.sync_llm_worker() == 5678
+    watchdogs.sync_llm_worker.assert_called_once_with(1234)
+
+
+def test_stopping_services_stops_their_watchdogs(tmp_path, monkeypatch):
+    router = Mock()
+    router.pid = 1234
+    router.poll.return_value = None
+    imaging = Mock()
+    imaging.pid = 5678
+    imaging.poll.return_value = None
+    popen = Mock(side_effect=[router, imaging])
+    watchdogs = Mock()
+    manager = ServiceManager(
+        profiles(tmp_path), tmp_path / "state", popen=popen, watchdogs=watchdogs
+    )
+    monkeypatch.setattr(manager, "_validate_port_available", lambda _port: None)
+    manager._signal_group = Mock()
+    manager._group_exists = Mock(return_value=False)
+
+    manager.start(Service.LLM_ROUTER)
+    manager.start(Service.IMAGING)
+    manager.stop(Service.LLM_ROUTER)
+    manager.stop(Service.IMAGING)
+
+    watchdogs.stop_llm_worker.assert_called_once()
+    watchdogs.stop_imaging.assert_called_once()
