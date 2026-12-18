@@ -168,6 +168,18 @@ class ServiceManager:
                 self.stop(service)
                 raise ServiceError(f"Could not start imaging memory watchdog: {error}") from error
 
+    def reap_exited_services(self) -> None:
+        """Clean up watchdogs and surviving children after a service leader exits."""
+        errors = []
+        for service, running in tuple(self._running.items()):
+            if running.process.poll() is not None:
+                try:
+                    self.stop(service)
+                except ServiceError as error:
+                    errors.append(str(error))
+        if errors:
+            raise ServiceError("; ".join(errors))
+
     def sync_llm_worker(self) -> int | None:
         """Synchronise the watchdog with the router's current direct worker."""
         running = self._running.get(Service.LLM_ROUTER)
