@@ -254,3 +254,19 @@ def test_service_stops_even_if_watchdog_cleanup_reports_an_error(tmp_path, monke
 
     manager._signal_group.assert_called_once_with(4321, signal.SIGTERM)
     assert manager.running_services == frozenset()
+
+
+def test_process_group_check_ignores_zombie_members(tmp_path):
+    zombie = tmp_path / "101"
+    zombie.mkdir()
+    (zombie / "stat").write_text("101 (server) Z 1 4321 4321")
+
+    assert not ServiceManager._group_exists(4321, tmp_path)
+
+
+def test_process_group_check_finds_live_descendants(tmp_path):
+    child = tmp_path / "102"
+    child.mkdir()
+    (child / "stat").write_text("102 (server child) S 1 4321 4321")
+
+    assert ServiceManager._group_exists(4321, tmp_path)
